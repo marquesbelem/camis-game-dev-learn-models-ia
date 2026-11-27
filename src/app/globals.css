@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Paleta oficial Camis GameDev centrada no Azul #00A1E0 */
+  --color-blue-50: #f0fafe;
+  --color-blue-100: #dff4fc;
+  --color-blue-200: #bce8f9;
+  --color-blue-300: #82d5f5;
+  --color-blue-400: #3ec0ef;
+  --color-blue-500: #0eb0ec;
+  --color-blue-600: #00a1e0;
+  --color-blue-700: #0082b8;
+  --color-blue-800: #036994;
+  --color-blue-900: #08577a;
+  --color-blue-950: #053750;
+
+  --color-sky-300: #7dd8f7;
+  --color-sky-400: #29bcf0;
+  --color-sky-500: #00a1e0;
+  --color-sky-950: #053750;
+}
+
+:root {
+  --bg-primary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-subtle: #f0fafe;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-soft: #e2e8f0;
+  --brand-primary: #00a1e0;
+  --brand-neon: #29bcf0;
+  --brand-yellow: #ffa300;
+  --brand-purple: #6129e0;
+}
+
+:root.dark {
+  --bg-primary: #020617;
+  --bg-card: #0f172a;
+  --bg-subtle: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --border-soft: #1e293b;
+  --brand-primary: #00a1e0;
+  --brand-neon: #29bcf0;
+  --brand-yellow: #ffa300;
+  --brand-purple: #6129e0;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-raleway), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-bungee), var(--font-raleway), sans-serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Scrollbar sutil e arredondada */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 161, 224, 0.35);
+  border-radius: 9999px;
+}

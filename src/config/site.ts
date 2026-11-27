@@ -1,0 +1,32 @@
+export const SITE_CONFIG = {
+  name: "Camis AI Quest",
+  shortName: "Camis AI Quest",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://camis-ai-quest.vercel.app",
+  title: "Camis AI Quest — Domine Claude, Gemini, Antigravity e Engenharia de IA",
+  description:
+    "Jogo web mobile-first gratuito e gamificado para aprender na prática quando usar cada modelo Claude (Haiku, Sonnet, Opus) e Gemini (Antigravity Gemini 4, Flash, Pro), além de RAG, Machine Learning, PLN, LLMs e Agentes de IA.",
+  locale: "pt_BR",
+  keywords: [
+    "Claude vs Gemini",
+    "Google Antigravity",
+    "Gemini 4 Neon",
+    "Gemini 4 Carbon",
+    "Gemini 4 Hydrogen",
+    "Claude Sonnet",
+    "Claude Opus",
+    "Claude Haiku",
+    "RAG",
+    "Agentes de IA",
+    "Machine Learning",
+    "PLN",
+    "LLMs",
+    "Engenharia de IA",
+    "jogo educativo programação",
+    "gamificação dev",
+    "Camis GameDev",
+  ],
+  author: {
+    name: "Camis GameDev",
+    url: "http://cmbelem.vercel.app/",
+  },
+} as const;
