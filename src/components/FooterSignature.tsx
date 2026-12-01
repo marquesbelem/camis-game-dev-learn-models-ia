@@ -27,10 +27,10 @@ export function FooterSignature({ onNavigate }: FooterSignatureProps) {
           />
           <div>
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              Camis AI Quest • Plataforma Educacional Gratuita
+              Camis AI Arena VS • Plataforma Educacional Gratuita
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Progresso salvo localmente no seu navegador • Revisão livre sem perder conquistas
+              Comparativos diretos Claude vs. Gemini, Antigravity e Conceitos de IA
             </p>
           </div>
         </div>

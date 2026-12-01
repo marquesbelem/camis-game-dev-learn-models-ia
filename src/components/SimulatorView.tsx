@@ -4,11 +4,7 @@ import React, { useMemo, useState } from "react";
 import { FlaskConical, Sparkles, Zap } from "lucide-react";
 import { getModelById } from "@/data/modelsData";
 
-interface SimulatorViewProps {
-  onRunSimulation: () => void;
-}
-
-export function SimulatorView({ onRunSimulation }: SimulatorViewProps) {
+export function SimulatorView() {
   const [complexity, setComplexity] = useState<1 | 2 | 3>(2);
   const [contextNeed, setContextNeed] = useState<"short" | "medium" | "huge">("medium");
   const [multimodal, setMultimodal] = useState<"text" | "image" | "video-audio">("text");
@@ -77,7 +73,6 @@ export function SimulatorView({ onRunSimulation }: SimulatorViewProps) {
 
   const handleTouchControl = (fn: () => void) => {
     fn();
-    onRunSimulation();
   };
 
   return (

@@ -4,58 +4,70 @@ export const ANTIGRAVITY_SPECIAL_INFO = {
   thinkingLevels: [
     {
       level: "Low",
-      usage: "Respostas imediatas e edições rápidas com menor consumo de cota.",
+      speed: 5,
+      depth: 2,
+      quota: 1,
+      usage: "Edições rápidas e menor consumo de cota.",
     },
     {
-      level: "Medium (Padrão)",
-      usage: "Equilíbrio ideal entre raciocínio estruturado e velocidade no dia a dia.",
+      level: "Medium",
+      speed: 4,
+      depth: 3,
+      quota: 2,
+      usage: "Equilíbrio padrão para o dia a dia dev.",
     },
     {
       level: "High",
-      usage: "Planejamento detalhado e debugging complexo multi-arquivo.",
+      speed: 2,
+      depth: 4,
+      quota: 4,
+      usage: "Planejamento detalhado e debug multi-arquivo.",
     },
     {
-      level: "Extra (xhigh)",
-      usage: "Disponível em Gemini 4 Neon e Hydrogen para máxima profundidade em problemas difíceis.",
+      level: "Extra",
+      speed: 1,
+      depth: 5,
+      quota: 5,
+      usage: "Profundidade máxima (Neon e Hydrogen).",
     },
   ],
   nanoBanana: {
     name: "Nano Banana 2",
     description:
-      "Modelo generativo visual integrado à stack do Antigravity (não selecionável manualmente) que cria mockups de UI, imagens para páginas web e diagramas de arquitetura quando o agente precisa gerar assets visuais.",
+      "Motor visual automático do Antigravity para criar mockups de UI, imagens e diagramas.",
   },
 } as const;
 
 export const AI_MODELS: AIModelSpec[] = [
-  // =========================================================================
-  // FAMÍLIA GEMINI NO GOOGLE ANTIGRAVITY (GERAÇÃO 4 & ORCHESTRATOR)
-  // =========================================================================
   {
     id: "antigravity-orchestrator",
     name: "Orchestrator (Antigravity)",
+    shortName: "Orchestrator",
     family: "gemini",
     environment: "antigravity",
-    thinkingLevels: "Automático (Planejador + Executor)",
-    tierLabel: "Modo Dupla Inteligente • Padrão Recomendado",
+    thinkingLevels: "Auto (Planejador + Executor)",
+    tierLabel: "Modo Dupla • Padrão Recomendado",
     tagline:
-      "Une um Planejador de fronteira (Neon, Carbon, Argon ou Opus 5.5) com um Executor ágil (Hydrogen ou Sonnet 5.5) na mesma resposta.",
+      "Planejador de fronteira (Neon/Carbon/Opus) + Executor veloz (Hydrogen/Sonnet) na mesma tarefa.",
+    superpower: "Planeja como Sênior e executa em alta velocidade",
+    useTags: ["Features completas", "Debug multi-arquivo", "Economizar cota"],
+    avoidTags: ["Edição de 1 linha", "Script trivial"],
     contextWindowLabel: "Multi-Modelo",
     costLabel: "$$ Otimizado",
     speedLabel: "Ágil + Preciso",
     summary:
-      "Em vez de rodar um modelo pesado em cada passo simples, o Orchestrator explora e cria o plano em modo leitura com um modelo topo de linha, delega edições e builds para um executor rápido e devolve o controle ao planejador se surgir imprevisto.",
+      "Explora em modo leitura com um planejador topo de linha, delega edições/testes para um executor rápido e replaneja se houver imprevisto.",
     melhorPara: [
-      "Desenvolvimento diário de features completas e refatorações multi-arquivo",
-      "Debugging onde o plano inicial pode precisar de ajustes após rodar testes",
-      "Economizar cota de modelos Pro/Ultra mantendo qualidade de planejamento sênior",
-      "Fluxos no Antigravity App, IDE e CLI (--model \"Orchestrator (Neon)\")",
+      "Desenvolvimento diário de features completas e refatorações",
+      "Debugging onde o plano pode precisar de ajustes após testes",
+      "Economizar cota Pro mantendo qualidade de planejamento sênior",
     ],
     evitarQuando: [
-      "Edições triviais de uma linha onde Gemini 4 Hydrogen direto já resolve",
-      "Tarefas onde absolutamente cada micro-passo exige raciocínio único máximo",
+      "Edições triviais de uma linha onde Hydrogen direto já resolve",
+      "Tarefas onde cada micro-passo exige raciocínio único máximo",
     ],
     exemploRealDev:
-      "Gemini 4 Carbon (ou Neon) planeja a arquitetura de autenticação e Gemini 4 Hydrogen edita os arquivos, roda `tsc` e verifica os testes automaticamente.",
+      "Carbon/Neon planeja a arquitetura e Hydrogen edita arquivos e roda `npm run build`.",
     metrics: {
       velocidade: 4,
       raciocinio: 5,
@@ -67,29 +79,32 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-4-neon",
     name: "Gemini 4 Neon",
+    shortName: "4 Neon",
     family: "gemini",
     environment: "antigravity",
-    thinkingLevels: "Low • Medium (padrão) • High • Extra",
-    tierLabel: "Antigravity Fronteira • Sweet Spot Pro/Ultra",
+    thinkingLevels: "Low • Medium • High • Extra",
+    tierLabel: "Antigravity Fronteira • Pro/Ultra",
     tagline:
-      "Modelo padrão no topo do seletor do Antigravity (Pro/Ultra/Enterprise), equilibrando edições interativas rápidas com raciocínio profundo.",
+      "Padrão no topo do seletor do Antigravity, unindo agilidade interativa e raciocínio profundo.",
+    superpower: "Sweet spot do Antigravity com nível Extra",
+    useTags: ["Full-stack geral", "Bugs difíceis (Extra)", "Planejador padrão"],
+    avoidTags: ["Plano Free/Plus", "Tarefas triviais"],
     contextWindowLabel: "512K tokens",
-    costLabel: "$$$ Pro / Ultra",
-    speedLabel: "Ágil / Ajustável",
+    costLabel: "$$$ Pro/Ultra",
+    speedLabel: "Ágil",
     summary:
-      "Projetado como o ponto de equilíbrio perfeito da geração Gemini 4 dentro do Antigravity. Suporta até 4 níveis de esforço (incluindo Extra / xhigh) e atua como Planejador padrão no modo Orchestrator.",
+      "Ponto de equilíbrio da geração Gemini 4 no Antigravity. Suporta 4 níveis de esforço (incluindo Extra/xhigh) e atua como Planejador padrão.",
     melhorPara: [
       "Conversas novas no Antigravity para engenharia de software geral",
-      "Alternar rapidamente entre edições ágeis (Low/Medium) e bugs difíceis (Extra)",
-      "Atuar como Planejador padrão do Orchestrator em planos Pro e Ultra",
-      "Projetos full-stack com uso intenso de ferramentas e subagentes",
+      "Alternar de edições ágeis (Low/Medium) até bugs complexos (Extra)",
+      "Atuar como Planejador padrão do Orchestrator em planos Pro/Ultra",
     ],
     evitarQuando: [
-      "Contas Free/Plus (não disponível — use Gemini 4 Hydrogen)",
-      "Scripts triviais que não precisam de cota Pro/Ultra",
+      "Contas Free/Plus (use Gemini 4 Hydrogen)",
+      "Scripts triviais que não precisam de cota Pro",
     ],
     exemploRealDev:
-      "Usar Gemini 4 Neon (Medium) para construir um fluxo interativo completo ou subir para Extra (xhigh) ao investigar um bug complexo de estado.",
+      "Construir fluxo full-stack em Medium e subir para Extra ao investigar bug difícil.",
     metrics: {
       velocidade: 4,
       raciocinio: 5,
@@ -101,29 +116,32 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-4-carbon",
     name: "Gemini 4 Carbon",
+    shortName: "4 Carbon",
     family: "gemini",
     environment: "antigravity",
-    thinkingLevels: "Low • Medium (padrão) • High",
-    tierLabel: "Antigravity Arquitetura • Longo Horizonte",
+    thinkingLevels: "Low • Medium • High",
+    tierLabel: "Antigravity Arquitetura Longa",
     tagline:
-      "Especialista em planejamento arquitetural profundo e refatorações massivas no Antigravity.",
+      "Especialista em planejamento arquitetural de longo horizonte e refatorações massivas.",
+    superpower: "Arquiteto de longo horizonte e grandes migrações",
+    useTags: ["Arquitetura", "Refatoração grande", "Enterprise Planner"],
+    avoidTags: ["Atualizar pacotes", "Ajuste simples CSS"],
     contextWindowLabel: "1M tokens",
-    costLabel: "$$$ Pro / Enterprise",
+    costLabel: "$$$ Pro/Ent",
     speedLabel: "Deliberado",
     summary:
-      "Voltado para decisões estruturais de longo horizonte, grandes migrações e planejamento rigoroso. É também o Planejador oficial do Orchestrator no Gemini Enterprise.",
+      "Voltado para decisões estruturais de longo horizonte e grandes migrações. É também o Planejador oficial do Orchestrator no Gemini Enterprise.",
     melhorPara: [
-      "Arquitetura de longo horizonte e planejamento de sistemas distribuídos",
-      "Refatorações grandes cruzando múltiplos repositórios ou módulos",
-      "Planejador oficial do Orchestrator no ambiente Gemini Enterprise",
-      "Planos complexos antes de delegar execução para modelos mais rápidos",
+      "Arquitetura de longo horizonte e sistemas distribuídos",
+      "Refatorações grandes cruzando múltiplos módulos",
+      "Planejador oficial do Orchestrator no Gemini Enterprise",
     ],
     evitarQuando: [
-      "Atualização simples de pacotes ou formatação de código",
-      "Ajustes rápidos de CSS/UI onde Hydrogen ou Neon Low respondem bem antes",
+      "Atualização simples de pacotes ou formatação",
+      "Ajustes rápidos de UI onde Hydrogen responde antes",
     ],
     exemploRealDev:
-      "Definir o plano completo de migração de um banco relacional em produção e orquestrar a execução passo a passo com o Hydrogen.",
+      "Planejar migração crítica de banco em produção e delegar execução ao Hydrogen.",
     metrics: {
       velocidade: 3,
       raciocinio: 5,
@@ -135,29 +153,32 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-4-argon",
     name: "Gemini 4 Argon",
+    shortName: "4 Argon",
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High",
-    tierLabel: "Antigravity Engenharia Pesada & Segurança",
+    tierLabel: "Antigravity Engenharia Pesada",
     tagline:
-      "Focado em engenharia de software pesada, fluxos corporativos densos e cibersegurança.",
+      "Focado em engenharia pesada, fluxos corporativos densos e cibersegurança.",
+    superpower: "Blindagem de segurança e concorrência crítica",
+    useTags: ["Cibersegurança", "Race conditions", "Sistemas críticos"],
+    avoidTags: ["Protótipo rápido", "Cota apertada"],
     contextWindowLabel: "1M tokens",
-    costLabel: "$$$ Pro / Ultra",
+    costLabel: "$$$ Pro/Ultra",
     speedLabel: "Deliberado",
     summary:
-      "Construído para cenários de fronteira que exigem máxima robustez técnica, auditoria de segurança, concorrência crítica e fluxos corporativos complexos dentro do Antigravity.",
+      "Construído para cenários de fronteira com máxima robustez técnica, auditoria de segurança e concorrência crítica no Antigravity.",
     melhorPara: [
-      "Análise de cibersegurança e revisão de vulnerabilidades críticas",
-      "Caça a race conditions e falhas sutis de concorrência",
-      "Workflows corporativos densos e sistemas de missão crítica",
-      "Atuar como Planejador alternativo no Orchestrator (Pro/Ultra)",
+      "Análise de cibersegurança e vulnerabilidades",
+      "Caça a race conditions e falhas de concorrência",
+      "Workflows corporativos de missão crítica",
     ],
     evitarQuando: [
-      "Prototipagem rápida de interface ou tarefas cotidianas leves",
+      "Prototipagem rápida de interface",
       "Orçamentos de cota apertados para tarefas simples",
     ],
     exemploRealDev:
-      "Auditar autenticação OAuth, permissões multi-tenant e condições de corrida em filas assíncronas de pagamento.",
+      "Auditar autenticação OAuth, multi-tenant e filas assíncronas de pagamento.",
     metrics: {
       velocidade: 3,
       raciocinio: 5,
@@ -169,29 +190,32 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-4-hydrogen",
     name: "Gemini 4 Hydrogen",
+    shortName: "4 Hydrogen",
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High • Extra",
-    tierLabel: "Antigravity Veloz • Todos os Planos + Executor",
+    tierLabel: "Antigravity Veloz • Todos os Planos",
     tagline:
-      "O motor rápido disponível em todos os planos do Antigravity (inclusive Free) e Executor padrão do Orchestrator.",
+      "Motor rápido em todos os planos do Antigravity (inclusive Free) e Executor padrão.",
+    superpower: "Velocidade máxima no dia a dia + Plano Free",
+    useTags: ["Testes unitários", "Manutenção/Docs", "Executor rápido"],
+    avoidTags: ["Arquitetura do zero", "Bug sistêmico ambíguo"],
     contextWindowLabel: "1M tokens",
-    costLabel: "$ Econômico (Todos os Planos)",
+    costLabel: "$ Todos Planos",
     speedLabel: "Ultrarrápido",
     summary:
-      "Otimizado para velocidade e tarefas cotidianas de manutenção que não precisam de uma fase separada de planejamento. Também executa edições, comandos e testes quando pareado no Orchestrator.",
+      "Otimizado para velocidade e manutenção cotidiana sem fase separada de planejamento. Executor padrão no modo Orchestrator.",
     melhorPara: [
-      "Manutenção diária: atualizar dependências, limpar código duplicado e boilerplate",
-      "Escrever testes unitários para funções já bem definidas",
-      "Executar planos criados por Neon/Carbon no modo Orchestrator",
-      "Uso ilimitado/acessível em contas Free e Google AI Plus no Antigravity",
+      "Manutenção diária: pacotes, boilerplate e docs",
+      "Escrever testes unitários para funções claras",
+      "Executar planos criados no modo Orchestrator",
     ],
     evitarQuando: [
-      "Desenhar arquiteturas distribuídas inéditas do zero sem um plano prévio",
+      "Desenhar arquiteturas distribuídas inéditas do zero",
       "Depurar bugs sistêmicos altamente ambíguos sozinho",
     ],
     exemploRealDev:
-      "Criar testes unitários para 5 utilitários TypeScript, atualizar o README.md e rodar `npm run build` em segundos.",
+      "Gerar 5 testes unitários, atualizar README e rodar build em segundos.",
     metrics: {
       velocidade: 5,
       raciocinio: 4,
@@ -200,35 +224,34 @@ export const AI_MODELS: AIModelSpec[] = [
       janelaContexto: 5,
     },
   },
-
-  // =========================================================================
-  // FAMÍLIA GEMINI (API GERAL & SÉRIE 3 NO ANTIGRAVITY)
-  // =========================================================================
   {
     id: "gemini-flash",
-    name: "Gemini Flash (3.8 / 3.7 Flash)",
+    name: "Gemini Flash (3.8 / 3.7)",
+    shortName: "3.8 Flash",
     family: "gemini",
     environment: "both",
     tierLabel: "Agilidade Multimodal & Agentes",
     tagline:
-      "Velocidade de ponta com multimodalidade nativa para API e seletor do Antigravity (Série 3).",
+      "Velocidade de ponta com multimodalidade nativa para API e Antigravity (Série 3).",
+    superpower: "Lê vídeo/print + código com resposta relâmpago",
+    useTags: ["Vídeo/Print + Código", "Agentes rápidos", "API tempo real"],
+    avoidTags: ["Algoritmo extremo", "Lote mecânico simples"],
     contextWindowLabel: "1M tokens",
     costLabel: "$$ Econômico",
     speedLabel: "Muito Rápido",
     summary:
-      "Motor ágil que une alta velocidade, excelente capacidade de código e multimodalidade nativa (imagem, vídeo, áudio e PDFs). Presente tanto na API quanto no Antigravity (3.8 / 3.7 / 3.6 Flash).",
+      "Motor ágil que une alta velocidade, ótimo código e multimodalidade nativa (vídeo, áudio, imagem, PDF).",
     melhorPara: [
-      "Assistentes de IDE rápidos e agentes de execução de código",
-      "Debugging visual: enviar print ou vídeo de UI quebrada junto ao código",
-      "Decomposição rápida de estratégias e leitura de metadados no Antigravity",
-      "Features em tempo real que exigem resposta rápida e inteligência",
+      "Debugging visual: vídeo/print de UI quebrada + código",
+      "Assistentes de IDE rápidos e agentes de execução",
+      "Features em tempo real com baixo custo",
     ],
     evitarQuando: [
-      "Bugs matemáticos/algorítmicos raríssimos que pedem raciocínio máximo",
-      "Tarefas puramente mecânicas em lote onde Flash-Lite já resolve",
+      "Bugs algorítmicos raríssimos de raciocínio máximo",
+      "Tarefas mecânicas em lote onde Flash-Lite já resolve",
     ],
     exemploRealDev:
-      "Ler um vídeo curto de um bug de layout no celular + o arquivo CSS/TSX e propor a correção exata em segundos.",
+      "Analisar vídeo MP4 de modal piscando no iOS + TSX e corrigir em segundos.",
     metrics: {
       velocidade: 5,
       raciocinio: 4,
@@ -240,28 +263,31 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-pro",
     name: "Gemini Pro (3.1 Pro)",
+    shortName: "3.1 Pro",
     family: "gemini",
     environment: "both",
-    tierLabel: "Raciocínio Máximo & Contexto Gigante",
+    tierLabel: "Raciocínio & Contexto 1M+",
     tagline:
       "Flagship para raciocínio estrutural, repositórios inteiros via API e Antigravity Enterprise.",
+    superpower: "Engole monorepos inteiros + diagramas em 1M+ tokens",
+    useTags: ["Monorepo inteiro", "Algoritmo denso", "Diagramas + Código"],
+    avoidTags: ["Classificar tags", "Autocomplete simples"],
     contextWindowLabel: "1M+ tokens",
     costLabel: "$$$ Flagship",
     speedLabel: "Moderado",
     summary:
-      "Projetado para raciocínio estrutural profundo, resolução de algoritmos complexos e compreensão simultânea de bases de código gigantescas e documentação extensa.",
+      "Raciocínio estrutural profundo e compreensão simultânea de bases de código gigantescas e documentação extensa.",
     melhorPara: [
-      "Ingerir repositórios completos + especificações técnicas em um único contexto",
-      "Projetar arquiteturas complexas e resolver problemas algorítmicos difíceis",
-      "Análise multimodal profunda de diagramas de sistema, vídeos e código",
-      "Uso em integrações via API e ambientes Antigravity Enterprise",
+      "Ingerir repositórios inteiros + specs em 1 contexto",
+      "Projetar arquiteturas e algoritmos complexos",
+      "Análise multimodal profunda de diagramas",
     ],
     evitarQuando: [
-      "Chamadas simples de classificação ou autocompletar de uma linha",
-      "Operações simples de alto volume onde Flash ou Flash-Lite são suficientes",
+      "Classificação simples ou autocomplete de uma linha",
+      "Alto volume simples onde Flash/Lite bastam",
     ],
     exemploRealDev:
-      "Analisar dezenas de módulos de um monorepo junto com o diagrama de infraestrutura para identificar gargalos sistêmicos.",
+      "Cruzar 80 arquivos de backend + SQL + diagrama de infra para achar falhas.",
     metrics: {
       velocidade: 3,
       raciocinio: 5,
@@ -273,27 +299,30 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "gemini-flash-lite",
     name: "Gemini Flash-Lite",
+    shortName: "Flash-Lite",
     family: "gemini",
     environment: "api",
-    tierLabel: "Throughput Máximo & Economia (API)",
-    tagline: "O campeão de custo-eficiência do Google via API para escala massiva.",
+    tierLabel: "Throughput Máximo (API)",
+    tagline: "Campeão de custo-eficiência do Google via API para escala massiva.",
+    superpower: "Custo mínimo para milhões de logs e traduções",
+    useTags: ["200k+ logs/dia", "Moderação", "Tradução em lote"],
+    avoidTags: ["Arquitetura", "Debug complexo"],
     contextWindowLabel: "1M tokens",
     costLabel: "$ Ultrabaixo",
     speedLabel: "Instantâneo",
     summary:
-      "Otimizado para máxima taxa de tokens por segundo e custo mínimo em APIs. Ideal quando sua aplicação precisa processar grandes volumes de texto, logs ou traduções em tempo real.",
+      "Máxima taxa de tokens por segundo e menor custo por milhão de tokens em APIs de alto volume.",
     melhorPara: [
-      "Processamento em massa de logs, telemetria e moderação de conteúdo",
-      "Tradução rápida de interfaces e geração de metadados em lote",
-      "Classificação e roteamento inicial de intenções de usuários",
-      "Pipelines de dados onde cada fração de centavo por 1M tokens importa",
+      "Processamento em massa de logs e telemetria",
+      "Tradução rápida de UI e metadados em lote",
+      "Roteamento inicial de intenções",
     ],
     evitarQuando: [
-      "Decisões de arquitetura de software ou debugging complexo",
-      "Escrever algoritmos críticos com múltiplas regras de negócio",
+      "Decisões de arquitetura ou debugging complexo",
+      "Regras de negócio críticas",
     ],
     exemploRealDev:
-      "Classificar 100.000 feedbacks de usuários por hora em categorias de bug, elogio ou dúvida com resposta em milissegundos.",
+      "Classificar 100.000 feedbacks por hora em milissegundos gastando centavos.",
     metrics: {
       velocidade: 5,
       raciocinio: 2,
@@ -302,34 +331,33 @@ export const AI_MODELS: AIModelSpec[] = [
       janelaContexto: 4,
     },
   },
-
-  // =========================================================================
-  // FAMÍLIA CLAUDE (ANTHROPIC + INTEGRADO NO ANTIGRAVITY)
-  // =========================================================================
   {
     id: "claude-haiku",
     name: "Claude Haiku",
+    shortName: "Haiku",
     family: "claude",
     environment: "api",
     tierLabel: "Velocidade & Alto Volume (API)",
     tagline: "O velocista econômico da Anthropic para tarefas bem delimitadas.",
+    superpower: "Triagem instantânea e extração JSON econômica",
+    useTags: ["Triagem de issues", "Extrair JSON", "Subagentes leves"],
+    avoidTags: ["Microsserviços do zero", "Legado acoplado"],
     contextWindowLabel: "1M tokens",
     costLabel: "$ Baixíssimo",
     speedLabel: "Ultrarrápido",
     summary:
-      "Projetado para latência mínima e alto volume em pipelines automatizados. Excelente como classificador, extrator de dados ou subagente que executa edições simples e bem definidas.",
+      "Latência mínima e alto volume em pipelines automatizados. Excelente classificador, extrator ou subagente leve.",
     melhorPara: [
-      "Triagem e classificação automática de logs de CI/CD e issues",
-      "Extração estruturada de JSON a partir de textos curtos",
-      "Scripts simples, regex e boilerplate repetitivo",
-      "Subagentes rápidos em pipelines orquestrados",
+      "Triagem automática de logs de CI/CD e issues",
+      "Extração estruturada de JSON",
+      "Scripts simples e subagentes rápidos",
     ],
     evitarQuando: [
       "Projetar arquitetura de microsserviços do zero",
-      "Refatorar múltiplos arquivos legados fortemente acoplados",
+      "Refatorar múltiplos arquivos acoplados",
     ],
     exemploRealDev:
-      "Analisar 5.000 mensagens de erro por hora no pipeline de deploy e rotular se é falha de rede, banco ou sintaxe.",
+      "Rotular 10.000 issues/dia no GitHub em bug, dúvida ou feature.",
     metrics: {
       velocidade: 5,
       raciocinio: 2,
@@ -341,28 +369,31 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "claude-sonnet",
     name: "Claude Sonnet 5.5",
+    shortName: "Sonnet 5.5",
     family: "claude",
     environment: "both",
-    thinkingLevels: "Thinking integrado no Antigravity",
-    tierLabel: "Equilíbrio Diário (API & Executor Antigravity)",
+    thinkingLevels: "Thinking integrado",
+    tierLabel: "Equilíbrio Diário (API & Antigravity)",
     tagline: "O padrão ouro diário da família Claude para código limpo e debugging.",
+    superpower: "Código limpo e cirúrgico no dia a dia da sprint",
+    useTags: ["Features diárias", "Testes unitários", "Review de PR"],
+    avoidTags: ["Milhões de logs", "Ambiguidade extrema"],
     contextWindowLabel: "1M tokens",
     costLabel: "$$ Moderado",
     speedLabel: "Rápido",
     summary:
-      "Combina excelente qualidade de código, raciocínio sólido e ótima velocidade. No Antigravity, aparece como Claude Sonnet 5.5 (thinking) e pode atuar como Executor rápido no Orchestrator.",
+      "Combina excelente qualidade de código e velocidade. No Antigravity atua como Claude Sonnet 5.5 (thinking) e Executor.",
     melhorPara: [
-      "Desenvolvimento diário de features em React, TypeScript, Python, etc.",
-      "Debugging de stack traces e criação de testes unitários",
-      "Documentação técnica clara e refatorações pontuais",
-      "Atuar como Executor ágil em fluxos agênticos",
+      "Desenvolvimento diário de features e endpoints",
+      "Debugging de stack traces e testes unitários",
+      "Executor ágil em fluxos agênticos",
     ],
     evitarQuando: [
-      "Micro-tarefas em escala de milhões de chamadas (Haiku sai bem mais barato)",
-      "Problemas arquiteturais extremamente ambíguos que travam modelos médios",
+      "Micro-tarefas em escala de milhões (Haiku é bem mais barato)",
+      "Problemas arquiteturais extremamente ambíguos",
     ],
     exemploRealDev:
-      "Implementar um novo endpoint REST autenticado, criar os testes de integração e ajustar o componente frontend correspondente.",
+      "Implementar endpoint REST autenticado + testes de integração + tela React.",
     metrics: {
       velocidade: 4,
       raciocinio: 4,
@@ -374,28 +405,31 @@ export const AI_MODELS: AIModelSpec[] = [
   {
     id: "claude-opus",
     name: "Claude Opus 5.5",
+    shortName: "Opus 5.5",
     family: "claude",
     environment: "both",
-    thinkingLevels: "Thinking integrado no Antigravity",
-    tierLabel: "Raciocínio Profundo (API & Planejador Antigravity)",
+    thinkingLevels: "Thinking integrado",
+    tierLabel: "Raciocínio Profundo (API & Antigravity)",
     tagline: "O arquiteto sênior da Anthropic para problemas complexos e longos.",
+    superpower: "Cirurgião de código legado e agentes complexos",
+    useTags: ["Refatorar legado", "Migração crítica", "Planejador sênior"],
+    avoidTags: ["CSS simples", "Alto volume barato"],
     contextWindowLabel: "1M tokens",
     costLabel: "$$$ Premium",
     speedLabel: "Deliberado",
     summary:
-      "Otimizado para raciocínio profundo, julgamento técnico rigoroso e loops agênticos de longo horizonte. No Antigravity, está disponível como Claude Opus 5.5 (thinking) e como Planejador no Orchestrator.",
+      "Raciocínio profundo e loops agênticos de longo horizonte. No Antigravity, atua como Opus 5.5 (thinking) e Planejador.",
     melhorPara: [
-      "Planejamento de arquitetura distribuída e migrações de banco críticas",
-      "Refatoração profunda de código legado com dependências ocultas",
-      "Auditoria de segurança e caça a bugs de concorrência/race conditions",
-      "Planejador estratégico em agentes autônomos complexos",
+      "Arquitetura distribuída e migrações críticas",
+      "Refatoração profunda de código legado acoplado",
+      "Auditoria de segurança e concorrência",
     ],
     evitarQuando: [
-      "Autocompletar simples ou tarefas triviais de formatação",
-      "Pipelines de altíssimo volume onde o orçamento de tokens é restrito",
+      "Autocompletar simples ou formatação",
+      "Pipelines de altíssimo volume com orçamento curto",
     ],
     exemploRealDev:
-      "Desacoplar um monolito de pagamentos legado em módulos testáveis preservando compatibilidade retroativa sem downtime.",
+      "Desacoplar monolito legado de pagamentos sem quebrar contratos.",
     metrics: {
       velocidade: 2,
       raciocinio: 5,

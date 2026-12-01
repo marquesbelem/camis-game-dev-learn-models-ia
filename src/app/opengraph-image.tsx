@@ -97,7 +97,16 @@ export default async function OpenGraphImage() {
               backgroundColor: "rgba(255,255,255,0.14)",
             }}
           >
-            16 Missões Interativas
+            Arena Modelos VS
+          </div>
+          <div
+            style={{
+              padding: "10px 20px",
+              borderRadius: 9999,
+              backgroundColor: "rgba(255,255,255,0.14)",
+            }}
+          >
+            Arena Conceitos VS
           </div>
           <div
             style={{
@@ -107,15 +116,6 @@ export default async function OpenGraphImage() {
             }}
           >
             Simulador Qual Modelo Usar
-          </div>
-          <div
-            style={{
-              padding: "10px 20px",
-              borderRadius: 9999,
-              backgroundColor: "rgba(255,255,255,0.14)",
-            }}
-          >
-            Revisão Livre Local
           </div>
         </div>
       </div>

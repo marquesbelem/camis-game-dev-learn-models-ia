@@ -28,16 +28,16 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
 
 ---
 
-## 🕹️ Mecânicas de Gamificação & Recursos
+## 🕹️ Recursos da Plataforma
 
-- **4 Mundos / 16 Missões Interativas:**
-  - *Pipeline Builder (estilo Lightbot):* Monte na ordem lógica fluxos de RAG, Agentes e arquiteturas híbridas *Plan & Execute*.
-  - *Roteador de Modelos (estilo Flexbox Froggy):* Escolha o modelo ideal diante de restrições reais de latência, orçamento e risco com telemetria ao vivo.
-  - *Duelo Arquitetural (estilo Learn Git Branching):* Decisões estratégicas entre ML Clássico, RAG, Contexto Longo, Claude e Gemini.
-- **Progresso Salvo Localmente (`localStorage`):** Seu XP, nível de carreira, estrelas (1 a 3 por missão) e conquistas ficam salvos no navegador sem precisar de login.
-- **Modo Revisão Segura:** Rejogue qualquer fase concluída ou consulte o **Guia Técnico & Modelos** quantas vezes quiser sem perder nenhuma estrela ou XP.
-- **Simulador Aberto ("Qual Modelo Usar?"):** Ajuste complexidade, tamanho de contexto, mídia e prioridade para receber recomendações em tempo real.
-- **Tema Claro Padrão + Alternância Dark Mode:** Visual arredondado, legível e confortável em telas mobile (`360px+`) e desktop.
+- **Arena `Modelos VS` (1v1 Interativo):**
+  - Duelos clássicos em 1 toque (*Sonnet 5.5 vs 3.8 Flash*, *4 Hydrogen vs 4 Neon*, *Opus 5.5 vs 4 Carbon*, *Orchestrator vs Opus*, *Haiku vs Flash-Lite*).
+  - Seletor `Trocar ▾` integrado direto nos cards `P1` e `P2`, placar frente a frente em 5 atributos com `👑`, tags objetivas de uso e **Medidor de Esforço do Antigravity** (`Low` → `Extra`).
+- **Arena `Conceitos VS` (1v1 Interativo):**
+  - Compare frente a frente **Machine Learning**, **PLN**, **LLMs / GenAI**, **RAG** e **Agentes de IA** com duelos prontos, barras de atributos (`Velocidade`, `Economia`, `Criação`, `Dados Privados`, `Autonomia`) e exemplos curtos.
+- **Simulador ("Qual Modelo Usar?"):** Ajuste complexidade, tamanho de contexto, formato de dados e prioridade para receber recomendações em tempo real (Claude, Gemini API/Série 3 e Google Antigravity).
+- **Preferências Salvas Localmente (`localStorage`):** Suas últimas comparações e tema Claro/Escuro ficam salvos no navegador.
+- **Tema Claro Padrão + Alternância Dark Mode:** Visual arredondado, legível e mobile-first (`360px+`).
 
 ---
 

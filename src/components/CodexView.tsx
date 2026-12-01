@@ -1,433 +1,1001 @@
 "use client";
 
-import React, { useState } from "react";
-import { BookOpen, CheckCircle2, Cpu, Layers, Rocket, Sparkles, XCircle } from "lucide-react";
-import { AI_MODELS, ANTIGRAVITY_SPECIAL_INFO } from "@/data/modelsData";
-import { AI_CONCEPTS } from "@/data/conceptsData";
-import { ConceptId, ModelFamily } from "@/types/game";
+import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Crown, X } from "lucide-react";
+import {
+  AI_MODELS,
+  ANTIGRAVITY_SPECIAL_INFO,
+  getModelById,
+} from "@/data/modelsData";
+import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
+import {
+  ConceptId,
+  ConceptMetricProfile,
+  ModelFamily,
+  ModelId,
+  ModelMetricProfile,
+} from "@/types/game";
+import {
+  ConceptAvatar,
+  ModelAvatar,
+  VictoryCrown,
+} from "@/components/FighterAvatar";
+import { playTapSfx } from "@/utils/soundEffects";
 
 interface CodexViewProps {
-  visitedConcepts: ConceptId[];
-  onVisitConcept: (id: ConceptId) => void;
+  mode: "models" | "concepts";
 }
 
-function MetricBar({
-  label,
-  value,
-  colorClass,
-}: {
+const ARENA_STORAGE_KEY = "camis-ai-arena-duels-v1";
+
+const MODEL_PRESETS: Array<{
+  id: string;
   label: string;
-  value: number;
-  colorClass: string;
-}) {
-  return (
-    <div className="space-y-1">
-      <div className="flex justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
-        <span>{label}</span>
-        <span>{value}/5</span>
-      </div>
-      <div className="flex gap-1">
-        {[1, 2, 3, 4, 5].map((step) => (
-          <div
-            key={step}
-            className={`h-2 flex-1 rounded-full ${
-              step <= value
-                ? colorClass
-                : "bg-slate-200 dark:bg-slate-800"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
+  p1: ModelId;
+  p2: ModelId;
+}> = [
+    {
+      id: "daily",
+      label: "⚡ Dia a Dia: Sonnet 5.5 vs 3.8 Flash",
+      p1: "claude-sonnet",
+      p2: "gemini-flash",
+    },
+    {
+      id: "antigravity",
+      label: "🚀 Antigravity: 4 Hydrogen vs 4 Neon",
+      p1: "gemini-4-hydrogen",
+      p2: "gemini-4-neon",
+    },
+    {
+      id: "heavy",
+      label: "🏛️ Arquitetura: Opus 5.5 vs 4 Carbon",
+      p1: "claude-opus",
+      p2: "gemini-4-carbon",
+    },
+    {
+      id: "orch",
+      label: "🧠 Dupla vs Solo: Orchestrator vs Opus",
+      p1: "antigravity-orchestrator",
+      p2: "claude-opus",
+    },
+    {
+      id: "scale",
+      label: "💸 Escala: Haiku vs Flash-Lite",
+      p1: "claude-haiku",
+      p2: "gemini-flash-lite",
+    },
+  ];
+
+const CONCEPT_PRESETS: Array<{
+  id: string;
+  label: string;
+  p1: ConceptId;
+  p2: ConceptId;
+}> = [
+    {
+      id: "ml-llm",
+      label: "⚡ Previsão vs Criação: ML vs LLMs",
+      p1: "machine-learning",
+      p2: "gen-ai-llms",
+    },
+    {
+      id: "llm-rag",
+      label: "📚 Contexto vs Consulta: LLMs vs RAG",
+      p1: "gen-ai-llms",
+      p2: "rag",
+    },
+    {
+      id: "llm-agent",
+      label: "🤖 Resposta vs Ação: LLMs vs Agentes",
+      p1: "gen-ai-llms",
+      p2: "ai-agents",
+    },
+    {
+      id: "pln-rag",
+      label: "🔍 Vetores vs Pipeline: PLN vs RAG",
+      p1: "pln",
+      p2: "rag",
+    },
+    {
+      id: "rag-agent",
+      label: "🧭 Consulta vs Autonomia: RAG vs Agentes",
+      p1: "rag",
+      p2: "ai-agents",
+    },
+  ];
+
+const MODEL_STAT_ROWS: Array<{
+  key: keyof ModelMetricProfile;
+  label: string;
+}> = [
+    { key: "velocidade", label: "⚡ Velocidade" },
+    { key: "raciocinio", label: "🧠 Raciocínio" },
+    { key: "economiaCusto", label: "💰 Economia" },
+    { key: "multimodalidade", label: "🎬 Multimodal" },
+    { key: "janelaContexto", label: "📦 Contexto" },
+  ];
+
+const CONCEPT_STAT_ROWS: Array<{
+  key: keyof ConceptMetricProfile;
+  label: string;
+}> = [
+    { key: "velocidade", label: "⚡ Velocidade" },
+    { key: "economia", label: "💰 Economia" },
+    { key: "criacao", label: "✨ Criação (Código/Texto)" },
+    { key: "dadosPrivados", label: "📚 Dados Privados/Vivos" },
+    { key: "autonomia", label: "🛠️ Autonomia & Tools" },
+  ];
+
+export function CodexView({ mode }: CodexViewProps) {
+  // Estado Modelos VS
+  const [p1ModelId, setP1ModelId] = useState<ModelId>("claude-sonnet");
+  const [p2ModelId, setP2ModelId] = useState<ModelId>("gemini-4-neon");
+  const [openModelPicker, setOpenModelPicker] = useState<"p1" | "p2" | null>(null);
+  const [rosterFilter, setRosterFilter] = useState<
+    "all" | "antigravity" | ModelFamily
+  >("all");
+  const [activeThinkingIdx, setActiveThinkingIdx] = useState<number>(1);
+
+  // Estado Conceitos VS
+  const [p1ConceptId, setP1ConceptId] = useState<ConceptId>("gen-ai-llms");
+  const [p2ConceptId, setP2ConceptId] = useState<ConceptId>("rag");
+  const [openConceptPicker, setOpenConceptPicker] = useState<"p1" | "p2" | null>(
+    null
   );
-}
 
-export function CodexView({ visitedConcepts, onVisitConcept }: CodexViewProps) {
-  const [section, setSection] = useState<"models" | "concepts">("models");
-  const [familyFilter, setFamilyFilter] = useState<"all" | "antigravity" | ModelFamily>("all");
-  const [selectedConcept, setSelectedConcept] = useState<ConceptId>("machine-learning");
+  // Carrega últimas comparações salvas localmente
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ARENA_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          p1ModelId?: ModelId;
+          p2ModelId?: ModelId;
+          p1ConceptId?: ConceptId;
+          p2ConceptId?: ConceptId;
+        };
+        if (parsed.p1ModelId && getModelById(parsed.p1ModelId)) {
+          setP1ModelId(parsed.p1ModelId);
+        }
+        if (parsed.p2ModelId && getModelById(parsed.p2ModelId)) {
+          setP2ModelId(parsed.p2ModelId);
+        }
+        if (parsed.p1ConceptId && getConceptById(parsed.p1ConceptId)) {
+          setP1ConceptId(parsed.p1ConceptId);
+        }
+        if (parsed.p2ConceptId && getConceptById(parsed.p2ConceptId)) {
+          setP2ConceptId(parsed.p2ConceptId);
+        }
+      }
+    } catch {
+      // Ignora erro de storage
+    }
+  }, []);
 
-  const filteredModels =
-    familyFilter === "all"
-      ? AI_MODELS
-      : familyFilter === "antigravity"
-      ? AI_MODELS.filter((m) => m.environment === "antigravity" || m.environment === "both")
-      : AI_MODELS.filter((m) => m.family === familyFilter);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        ARENA_STORAGE_KEY,
+        JSON.stringify({ p1ModelId, p2ModelId, p1ConceptId, p2ConceptId })
+      );
+    } catch {
+      // Ignora erro de storage
+    }
+  }, [p1ModelId, p2ModelId, p1ConceptId, p2ConceptId]);
 
-  const activeConcept =
-    AI_CONCEPTS.find((c) => c.id === selectedConcept) ?? AI_CONCEPTS[0];
+  useEffect(() => {
+    if (!openModelPicker && !openConceptPicker) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenModelPicker(null);
+        setOpenConceptPicker(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openModelPicker, openConceptPicker]);
 
-  const handleSelectConcept = (id: ConceptId) => {
-    setSelectedConcept(id);
-    onVisitConcept(id);
-  };
+  const m1 = getModelById(p1ModelId) ?? AI_MODELS[0];
+  const m2 = getModelById(p2ModelId) ?? AI_MODELS[1];
 
-  return (
-    <section className="space-y-6">
-      {/* Cabeçalho e Seletor Principal */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
-        <div>
-          <h1 className="font-display text-lg text-slate-900 sm:text-xl dark:text-slate-50">
-            Guia Técnico & Comparativo
-          </h1>
-          <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-            Consulte a qualquer momento para revisar modelos Claude vs. Gemini e conceitos de IA.
+  const c1 = getConceptById(p1ConceptId) ?? AI_CONCEPTS[2];
+  const c2 = getConceptById(p2ConceptId) ?? AI_CONCEPTS[3];
+
+  const filteredRoster = useMemo(() => {
+    if (rosterFilter === "all") return AI_MODELS;
+    if (rosterFilter === "antigravity") {
+      return AI_MODELS.filter(
+        (m) => m.environment === "antigravity" || m.environment === "both"
+      );
+    }
+    return AI_MODELS.filter((m) => m.family === rosterFilter);
+  }, [rosterFilter]);
+
+  const modelWins = useMemo(() => {
+    let p1Wins = 0;
+    let p2Wins = 0;
+    for (const row of MODEL_STAT_ROWS) {
+      if (m1.metrics[row.key] > m2.metrics[row.key]) p1Wins++;
+      else if (m2.metrics[row.key] > m1.metrics[row.key]) p2Wins++;
+    }
+    return { p1Wins, p2Wins };
+  }, [m1, m2]);
+
+  const conceptWins = useMemo(() => {
+    let p1Wins = 0;
+    let p2Wins = 0;
+    for (const row of CONCEPT_STAT_ROWS) {
+      if (c1.metrics[row.key] > c2.metrics[row.key]) p1Wins++;
+      else if (c2.metrics[row.key] > c1.metrics[row.key]) p2Wins++;
+    }
+    return { p1Wins, p2Wins };
+  }, [c1, c2]);
+
+  const thinkingSample =
+    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[activeThinkingIdx] ??
+    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[1];
+
+  // =========================================================================
+  // MODO 1: MODELOS VS
+  // =========================================================================
+  if (mode === "models") {
+    const m1Leading = modelWins.p1Wins > modelWins.p2Wins;
+    const m2Leading = modelWins.p2Wins > modelWins.p1Wins;
+
+    return (
+      <section className="space-y-5">
+        {/* Duelos Clássicos em 1 Toque */}
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {MODEL_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => {
+                playTapSfx();
+                setP1ModelId(preset.p1);
+                setP2ModelId(preset.p2);
+                setOpenModelPicker(null);
+              }}
+              className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 transition-all hover:border-[#00A1E0] hover:text-[#0082B8] active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
+        {/* PALCO CENTRAL P1 VS P2 */}
+        <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#F0FAFE] via-white to-amber-50/50 p-4 text-slate-900 shadow-sm sm:p-6 dark:border-slate-800 dark:from-[#0F172A] dark:via-[#07263B] dark:to-[#0F172A] dark:text-white dark:shadow-xl">
+          <div className="relative grid grid-cols-2 gap-3 sm:gap-5">
+            {/* Card P1 */}
+            <div
+              className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p1"
+                ? "border-[#00A1E0] bg-[#F0FAFE] ring-2 ring-[#00A1E0]/35 dark:bg-[#00A1E0]/15"
+                : m1Leading
+                  ? "border-[#00A1E0] bg-white shadow-[0_0_28px_rgba(0,161,224,0.45)] ring-2 ring-[#00A1E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(0,161,224,0.6)]"
+                  : "border-[#00A1E0]/45 bg-white dark:bg-slate-900/75"
+                }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                  {m1.costLabel}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSfx();
+                  setOpenModelPicker((prev) => (prev === "p1" ? null : "p1"));
+                }}
+                aria-expanded={openModelPicker === "p1"}
+                className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#00A1E0]/50 bg-[#F0FAFE] px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#00A1E0] dark:border-[#00A1E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
+              >
+                <span className="font-display truncate text-xs sm:text-base">
+                  {m1.shortName}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
+                  Trocar
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${openModelPicker === "p1" ? "rotate-180" : ""
+                      }`}
+                  />
+                </span>
+              </button>
+
+              <div className="mt-2.5 flex items-center gap-2.5">
+                <ModelAvatar modelId={m1.id} size="lg" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-[#0082B8] dark:text-sky-300">
+                    {m1.family.toUpperCase()} •{" "}
+                    {m1.environment === "antigravity"
+                      ? "Antigravity"
+                      : m1.environment === "both"
+                        ? "API + AGY"
+                        : "API"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    {m1.superpower}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Emblema VS */}
+            <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
+              VS
+            </div>
+
+            {/* Card P2 */}
+            <div
+              className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p2"
+                ? "border-[#FFA300] bg-amber-50/70 ring-2 ring-[#FFA300]/35 dark:bg-[#FFA300]/15"
+                : m2Leading
+                  ? "border-[#FFA300] bg-white shadow-[0_0_28px_rgba(255,163,0,0.5)] ring-2 ring-[#FFA300]/70 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(255,163,0,0.6)]"
+                  : "border-[#FFA300]/60 bg-white dark:bg-slate-900/75"
+                }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                  {m2.costLabel}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSfx();
+                  setOpenModelPicker((prev) => (prev === "p2" ? null : "p2"));
+                }}
+                aria-expanded={openModelPicker === "p2"}
+                className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#FFA300]/70 bg-amber-50/80 px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#FFA300] dark:border-[#FFA300]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
+              >
+                <span className="font-display truncate text-xs sm:text-base">
+                  {m2.shortName}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFA300]/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 dark:bg-[#FFA300]/20 dark:text-amber-300">
+                  Trocar
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${openModelPicker === "p2" ? "rotate-180" : ""
+                      }`}
+                  />
+                </span>
+              </button>
+
+              <div className="mt-2.5 flex items-center justify-end gap-2.5 text-right">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                    {m2.family.toUpperCase()} •{" "}
+                    {m2.environment === "antigravity"
+                      ? "Antigravity"
+                      : m2.environment === "both"
+                        ? "API + AGY"
+                        : "API"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    {m2.superpower}
+                  </p>
+                </div>
+                <ModelAvatar modelId={m2.id} size="lg" flip />
+              </div>
+            </div>
+          </div>
+
+          {/* Menu Popover de Seleção de Modelo */}
+          <AnimatePresence>
+            {openModelPicker && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className={`mt-3 rounded-2xl border-2 bg-white p-3.5 text-slate-900 shadow-xl dark:bg-[#0B1220] dark:text-white ${openModelPicker === "p1"
+                  ? "border-[#00A1E0]"
+                  : "border-[#FFA300]"
+                  }`}
+              >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold">
+                    {openModelPicker === "p1"
+                      ? "🟦 Escolha o Modelo"
+                      : "🟧 Escolha o Modelo"}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: "Todos" },
+                        { id: "antigravity", label: "🚀 Antigravity" },
+                        { id: "gemini", label: "Gemini" },
+                        { id: "claude", label: "Claude" },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setRosterFilter(f.id)}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${rosterFilter === f.id
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                          }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setOpenModelPicker(null)}
+                      className="ml-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                      Fechar
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                  {filteredRoster.map((m) => {
+                    const isCurrent =
+                      (openModelPicker === "p1" && m.id === p1ModelId) ||
+                      (openModelPicker === "p2" && m.id === p2ModelId);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          playTapSfx();
+                          if (openModelPicker === "p1") setP1ModelId(m.id);
+                          else setP2ModelId(m.id);
+                          setOpenModelPicker(null);
+                        }}
+                        className={`flex flex-col justify-between rounded-xl border p-2.5 text-left transition-all active:scale-95 ${isCurrent
+                          ? openModelPicker === "p1"
+                            ? "border-[#00A1E0] bg-[#F0FAFE] dark:bg-[#00A1E0]/20"
+                            : "border-[#FFA300] bg-amber-50 dark:bg-[#FFA300]/20"
+                          : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-500"
+                          }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${m.family === "claude"
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                              : "bg-blue-100 text-blue-800 dark:bg-sky-500/20 dark:text-sky-300"
+                              }`}
+                          >
+                            {m.family}
+                          </span>
+                          <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
+                            {m.environment === "antigravity"
+                              ? "AGY"
+                              : m.environment === "both"
+                                ? "API/AGY"
+                                : "API"}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <ModelAvatar modelId={m.id} size="sm" />
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                              {m.shortName}
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {m.costLabel}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Placar de Atributos Frente a Frente */}
+          <div className="mt-5 space-y-2.5 rounded-2xl bg-white/90 p-3.5 ring-1 ring-slate-200/80 sm:p-4 dark:bg-slate-950/55 dark:ring-slate-800">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+              <VictoryCrown
+                wins={modelWins.p1Wins}
+                isLeading={m1Leading}
+                align="left"
+              />
+              <span>Comparativo Direto</span>
+              <VictoryCrown
+                wins={modelWins.p2Wins}
+                isLeading={m2Leading}
+                align="right"
+              />
+            </div>
+
+            {MODEL_STAT_ROWS.map((row) => {
+              const v1 = m1.metrics[row.key];
+              const v2 = m2.metrics[row.key];
+              const w1 = v1 > v2;
+              const w2 = v2 > v1;
+
+              return (
+                <div key={row.key} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span
+                      className={`flex items-center gap-1 ${w1
+                        ? "text-[#0082B8] dark:text-[#3EC0EF]"
+                        : "text-slate-500 dark:text-slate-400"
+                        }`}
+                    >
+                      {w1 && <Crown className="h-3 w-3 text-[#FFA300]" />}
+                      {v1}/5
+                    </span>
+                    <span className="text-[11px] text-slate-800 dark:text-slate-200">
+                      {row.label}
+                    </span>
+                    <span
+                      className={`flex items-center gap-1 ${w2
+                        ? "text-amber-700 dark:text-[#FFA300]"
+                        : "text-slate-500 dark:text-slate-400"
+                        }`}
+                    >
+                      {v2}/5
+                      {w2 && <Crown className="h-3 w-3 text-[#FFA300]" />}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div className="flex h-2 justify-end overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-[#00A1E0] transition-all duration-300"
+                        style={{ width: `${(v1 / 5) * 100}%` }}
+                      />
+                    </div>
+                    <div className="flex h-2 justify-start overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-[#FFA300] transition-all duration-300"
+                        style={{ width: `${(v2 / 5) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Tags Ultra-Objetivas (Use vs Evite) */}
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
+              <span className="text-[11px] font-extrabold text-[#0082B8] dark:text-sky-300">
+                Quando usar / Evitar:
+              </span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {m1.useTags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full bg-[#00A1E0]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#036994] dark:bg-[#00A1E0]/20 dark:text-sky-200"
+                  >
+                    ✅ {t}
+                  </span>
+                ))}
+                {m1.avoidTags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-500/15 dark:text-rose-200"
+                  >
+                    🚫 {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
+              <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
+                Quando usar / Evitar:
+              </span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {m2.useTags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-[#FFA300]/20 dark:text-amber-200"
+                  >
+                    ✅ {t}
+                  </span>
+                ))}
+                {m2.avoidTags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-500/15 dark:text-rose-200"
+                  >
+                    🚫 {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Medidor Interativo de Esforço do Antigravity */}
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+              🎛️ Medidor de Esforço (Antigravity Thinking):
+            </span>
+            <div className="flex gap-1.5">
+              {ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.map((lvl, idx) => (
+                <button
+                  key={lvl.level}
+                  type="button"
+                  onClick={() => {
+                    playTapSfx();
+                    setActiveThinkingIdx(idx);
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${activeThinkingIdx === idx
+                    ? "bg-[#00A1E0] text-white"
+                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                >
+                  {lvl.level}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
+              <span className="font-bold text-slate-500">⚡ Velocidade:</span>{" "}
+              <strong className="text-[#00A1E0]">
+                {"▮".repeat(thinkingSample.speed)}
+                {"▯".repeat(5 - thinkingSample.speed)}
+              </strong>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
+              <span className="font-bold text-slate-500">🧠 Profundidade:</span>{" "}
+              <strong className="text-[#6129E0] dark:text-purple-400">
+                {"▮".repeat(thinkingSample.depth)}
+                {"▯".repeat(5 - thinkingSample.depth)}
+              </strong>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
+              <span className="font-bold text-slate-500">💎 Uso de Cota:</span>{" "}
+              <strong className="text-[#FFA300]">
+                {"▮".repeat(thinkingSample.quota)}
+                {"▯".repeat(5 - thinkingSample.quota)}
+              </strong>
+            </div>
+          </div>
+
+          <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <strong>{thinkingSample.level}:</strong> {thinkingSample.usage} •{" "}
+            <span className="text-[#0082B8] dark:text-sky-300">
+              🎨 {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.name}:
+            </span>{" "}
+            {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.description}
           </p>
         </div>
+      </section>
+    );
+  }
 
-        <div className="flex rounded-full bg-slate-100 p-1 dark:bg-slate-800">
+  // =========================================================================
+  // MODO 2: CONCEITOS VS (EXATAMENTE NO MESMO FORMATO ARENA VS DOS MODELOS)
+  // =========================================================================
+  const c1Leading = conceptWins.p1Wins > conceptWins.p2Wins;
+  const c2Leading = conceptWins.p2Wins > conceptWins.p1Wins;
+
+  return (
+    <section className="space-y-5">
+      {/* Duelos Clássicos de Conceitos em 1 Toque */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {CONCEPT_PRESETS.map((preset) => (
           <button
-            type="button"
-            onClick={() => setSection("models")}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition-all ${
-              section === "models"
-                ? "bg-blue-600 text-white shadow-xs dark:bg-sky-500 dark:text-slate-950"
-                : "text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Claude vs. Gemini
-          </button>
-          <button
+            key={preset.id}
             type="button"
             onClick={() => {
-              setSection("concepts");
-              onVisitConcept(selectedConcept);
+              playTapSfx();
+              setP1ConceptId(preset.p1);
+              setP2ConceptId(preset.p2);
+              setOpenConceptPicker(null);
             }}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition-all ${
-              section === "concepts"
-                ? "bg-blue-600 text-white shadow-xs dark:bg-sky-500 dark:text-slate-950"
-                : "text-slate-600 dark:text-slate-300"
-            }`}
+            className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 transition-all hover:border-[#00A1E0] hover:text-[#0082B8] active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
           >
-            <BookOpen className="h-3.5 w-3.5" />
-            Conceitos de IA
+            {preset.label}
           </button>
-        </div>
+        ))}
       </div>
 
-      {/* SEÇÃO 1: CLAUDE VS GEMINI */}
-      {section === "models" ? (
-        <div className="space-y-5">
-          {/* Resumo Rápido Lado a Lado */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-900/50 dark:bg-amber-950/20">
-              <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-                Família Claude (Anthropic)
+      {/* PALCO CENTRAL CONCEITO P1 VS P2 (Identidade Roxo #6129E0 vs Azul #00A1E0) */}
+      <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-50/70 via-white to-[#F0FAFE] p-4 text-slate-900 shadow-sm sm:p-6 dark:border-purple-900/50 dark:from-[#17112B] dark:via-[#0F172A] dark:to-[#07263B] dark:text-white dark:shadow-xl">
+        <div className="relative grid grid-cols-2 gap-3 sm:gap-5">
+          {/* Card Conceito P1 */}
+          <div
+            className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p1"
+              ? "border-[#6129E0] bg-purple-50 ring-2 ring-[#6129E0]/35 dark:bg-[#6129E0]/20"
+              : c1Leading
+                ? "border-[#6129E0] bg-white shadow-[0_0_28px_rgba(97,41,224,0.42)] ring-2 ring-[#6129E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(97,41,224,0.65)]"
+                : "border-[#6129E0]/45 bg-white dark:bg-slate-900/75"
+              }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                {c1.shortTag}
               </span>
-              <h2 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
-                Haiku → Sonnet → Opus
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                Famosa pela qualidade cirúrgica em escrita de código limpo, seguimento rigoroso de
-                instruções e excelência em loops agênticos de engenharia de software.
-              </p>
             </div>
 
-            <div className="rounded-3xl border border-blue-200 bg-blue-50/60 p-5 dark:border-sky-900/50 dark:bg-sky-950/20">
-              <span className="inline-block rounded-full bg-blue-100 px-3 py-1 text-[11px] font-extrabold uppercase text-blue-800 dark:bg-sky-900/60 dark:text-sky-300">
-                Família Gemini (API & Google Antigravity)
+            <button
+              type="button"
+              onClick={() => {
+                playTapSfx();
+                setOpenConceptPicker((prev) => (prev === "p1" ? null : "p1"));
+              }}
+              aria-expanded={openConceptPicker === "p1"}
+              className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6129E0]/45 bg-purple-50/80 px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#6129E0] dark:border-[#6129E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
+            >
+              <span className="font-display truncate text-xs sm:text-base">
+                {c1.shortName}
               </span>
-              <h2 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
-                Hydrogen → Neon / Carbon / Argon & Flash / Pro
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                No Antigravity, conta com a geração <strong>Gemini 4 (Hydrogen, Neon, Carbon, Argon)</strong>,
-                o modo dupla <strong>Orchestrator</strong>, níveis de esforço (Low → Extra) e a série{" "}
-                <strong>Gemini 3 (Flash / Pro)</strong> com multimodalidade nativa.
-              </p>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6129E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#6129E0] dark:bg-[#6129E0]/30 dark:text-purple-300">
+                Trocar
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${openConceptPicker === "p1" ? "rotate-180" : ""
+                    }`}
+                />
+              </span>
+            </button>
+
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <ConceptAvatar conceptId={c1.id} size="lg" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-[#6129E0] dark:text-purple-300">
+                  {c1.roleLabel}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  {c1.oneLiner}
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Filtro por Família e Ambiente */}
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "all", label: `Todos os ${AI_MODELS.length} Modelos` },
-                { id: "antigravity", label: "🚀 No Antigravity" },
-                { id: "gemini", label: "Família Gemini" },
-                { id: "claude", label: "Família Claude" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFamilyFilter(f.id)}
-                className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
-                  familyFilter === f.id
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
-                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800"
+          {/* Emblema VS Central */}
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
+            VS
+          </div>
+
+          {/* Card Conceito P2 */}
+          <div
+            className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p2"
+              ? "border-[#00A1E0] bg-[#F0FAFE] ring-2 ring-[#00A1E0]/35 dark:bg-[#00A1E0]/15"
+              : c2Leading
+                ? "border-[#00A1E0] bg-white shadow-[0_0_28px_rgba(0,161,224,0.45)] ring-2 ring-[#00A1E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(0,161,224,0.6)]"
+                : "border-[#00A1E0]/50 bg-white dark:bg-slate-900/75"
+              }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                {c2.shortTag}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                playTapSfx();
+                setOpenConceptPicker((prev) => (prev === "p2" ? null : "p2"));
+              }}
+              aria-expanded={openConceptPicker === "p2"}
+              className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#00A1E0]/50 bg-[#F0FAFE] px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#00A1E0] dark:border-[#00A1E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
+            >
+              <span className="font-display truncate text-xs sm:text-base">
+                {c2.shortName}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
+                Trocar
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${openConceptPicker === "p2" ? "rotate-180" : ""
+                    }`}
+                />
+              </span>
+            </button>
+
+            <div className="mt-2.5 flex items-center justify-end gap-2.5 text-right">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-[#0082B8] dark:text-sky-300">
+                  {c2.roleLabel}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  {c2.oneLiner}
+                </p>
+              </div>
+              <ConceptAvatar conceptId={c2.id} size="lg" />
+            </div>
+          </div>
+        </div>
+
+        {/* Menu Popover de Seleção de Conceito */}
+        <AnimatePresence>
+          {openConceptPicker && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className={`mt-3 rounded-2xl border-2 bg-white p-3.5 text-slate-900 shadow-xl dark:bg-[#0B1220] dark:text-white ${openConceptPicker === "p1"
+                ? "border-[#6129E0]"
+                : "border-[#00A1E0]"
                 }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Card especial do Seletor Antigravity: Thinking Levels + Nano Banana 2 */}
-          {(familyFilter === "all" || familyFilter === "antigravity") && (
-            <div className="rounded-3xl border border-sky-200 bg-gradient-to-br from-sky-50/80 via-white to-blue-50/70 p-5 dark:border-sky-900/60 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-[11px] font-extrabold text-white dark:bg-sky-500 dark:text-slate-950">
-                  <Rocket className="h-3.5 w-3.5" />
-                  Por dentro do Google Antigravity
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold">
+                  {openConceptPicker === "p1"
+                    ? "🟣 Escolha o Conceito"
+                    : "🟦 Escolha o Conceito"}
                 </span>
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                  Níveis de Raciocínio (Thinking) & Nano Banana 2
-                </span>
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.map((item) => (
-                  <div
-                    key={item.level}
-                    className="rounded-2xl border border-slate-200/80 bg-white/90 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/60"
-                  >
-                    <span className="inline-flex items-center gap-1 font-extrabold text-blue-700 dark:text-sky-300">
-                      <Cpu className="h-3.5 w-3.5" />
-                      {item.level}
-                    </span>
-                    <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                      {item.usage}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs text-slate-700 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-slate-300">
-                <strong className="text-amber-800 dark:text-amber-300">
-                  🎨 {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.name}:
-                </strong>{" "}
-                {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.description}
-              </div>
-            </div>
-          )}
-
-          {/* Cards dos Modelos */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredModels.map((model) => {
-              const isClaude = model.family === "claude";
-              const barColor = isClaude
-                ? "bg-amber-500 dark:bg-amber-400"
-                : "bg-blue-600 dark:bg-sky-400";
-
-              return (
-                <article
-                  key={model.id}
-                  className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${
-                            isClaude
-                              ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
-                              : "bg-blue-100 text-blue-800 dark:bg-sky-900/50 dark:text-sky-300"
-                          }`}
-                        >
-                          {model.family}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-sky-300">
-                          {model.environment === "antigravity"
-                            ? "Antigravity"
-                            : model.environment === "both"
-                            ? "API + Antigravity"
-                            : "API"}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                        {model.contextWindowLabel} • {model.costLabel}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display text-base text-slate-900 dark:text-white">
-                        {model.name}
-                      </h3>
-                      <p className="text-xs font-bold text-blue-600 dark:text-sky-400">
-                        {model.tierLabel}
-                      </p>
-                      {model.thinkingLevels && (
-                        <p className="mt-1 inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-sky-950/60 dark:text-sky-300">
-                          🧠 Esforço: {model.thinkingLevels}
-                        </p>
-                      )}
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        {model.summary}
-                      </p>
-                    </div>
-
-                    <div className="space-y-2 rounded-2xl bg-slate-50 p-3 dark:bg-slate-950/60">
-                      <MetricBar
-                        label="Velocidade"
-                        value={model.metrics.velocidade}
-                        colorClass={barColor}
-                      />
-                      <MetricBar
-                        label="Raciocínio"
-                        value={model.metrics.raciocinio}
-                        colorClass={barColor}
-                      />
-                      <MetricBar
-                        label="Economia"
-                        value={model.metrics.economiaCusto}
-                        colorClass={barColor}
-                      />
-                      <MetricBar
-                        label="Multimodalidade"
-                        value={model.metrics.multimodalidade}
-                        colorClass={barColor}
-                      />
-                    </div>
-
-                    <div className="space-y-2 text-xs">
-                      <p className="font-extrabold text-emerald-700 dark:text-emerald-400">
-                        ✅ Melhor para:
-                      </p>
-                      <ul className="space-y-1 text-slate-600 dark:text-slate-300">
-                        {model.melhorPara.map((item) => (
-                          <li key={item} className="flex items-start gap-1.5">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <p className="pt-1 font-extrabold text-rose-700 dark:text-rose-400">
-                        ⚠️ Evite quando:
-                      </p>
-                      <ul className="space-y-1 text-slate-600 dark:text-slate-300">
-                        {model.evitarQuando.map((item) => (
-                          <li key={item} className="flex items-start gap-1.5">
-                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/50">
-                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">
-                      Exemplo real de dev
-                    </span>
-                    <p className="mt-0.5 font-medium text-slate-700 dark:text-slate-300">
-                      {model.exemploRealDev}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      ) : (
-        /* SEÇÃO 2: OS 5 CONCEITOS DE IA */
-        <div className="space-y-5">
-          {/* Pills dos 5 conceitos */}
-          <div className="flex flex-wrap gap-2">
-            {AI_CONCEPTS.map((concept) => {
-              const isSelected = concept.id === activeConcept.id;
-              const visited = visitedConcepts.includes(concept.id);
-              return (
                 <button
-                  key={concept.id}
                   type="button"
-                  onClick={() => handleSelectConcept(concept.id)}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-all active:scale-95 ${
-                    isSelected
-                      ? "bg-blue-600 text-white shadow-md dark:bg-sky-500 dark:text-slate-950"
-                      : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800"
-                  }`}
+                  onClick={() => setOpenConceptPicker(null)}
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                 >
-                  <span>{concept.title}</span>
-                  {visited && !isSelected && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                  )}
+                  <X className="h-3 w-3" />
+                  Fechar
                 </button>
-              );
-            })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+                {AI_CONCEPTS.map((c) => {
+                  const isCurrent =
+                    (openConceptPicker === "p1" && c.id === p1ConceptId) ||
+                    (openConceptPicker === "p2" && c.id === p2ConceptId);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        playTapSfx();
+                        if (openConceptPicker === "p1") setP1ConceptId(c.id);
+                        else setP2ConceptId(c.id);
+                        setOpenConceptPicker(null);
+                      }}
+                      className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition-all active:scale-95 ${isCurrent
+                        ? openConceptPicker === "p1"
+                          ? "border-[#6129E0] bg-purple-50 dark:bg-[#6129E0]/20"
+                          : "border-[#00A1E0] bg-[#F0FAFE] dark:bg-[#00A1E0]/20"
+                        : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-500"
+                        }`}
+                    >
+                      <ConceptAvatar conceptId={c.id} size="sm" />
+                      <div className="min-w-0">
+                        <span className="block truncate text-[9px] font-extrabold uppercase text-[#6129E0] dark:text-purple-300">
+                          {c.shortTag}
+                        </span>
+                        <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                          {c.shortName}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Placar de Atributos Frente a Frente */}
+        <div className="mt-5 space-y-2.5 rounded-2xl bg-white/90 p-3.5 ring-1 ring-slate-200/80 sm:p-4 dark:bg-slate-950/55 dark:ring-slate-800">
+          <div className="flex items-center justify-between text-[11px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+            <VictoryCrown
+              wins={conceptWins.p1Wins}
+              isLeading={c1Leading}
+              align="left"
+            />
+            <span>Comparativo Direto</span>
+            <VictoryCrown
+              wins={conceptWins.p2Wins}
+              isLeading={c2Leading}
+              align="right"
+            />
           </div>
 
-          {/* Card Detalhado do Conceito */}
-          <div className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-extrabold uppercase text-blue-700 dark:bg-sky-950/60 dark:text-sky-300">
-                  <Sparkles className="h-3 w-3" />
-                  {activeConcept.shortTag}
-                </span>
-                <h2 className="font-display mt-2 text-xl text-slate-900 dark:text-white">
-                  {activeConcept.title}
-                </h2>
-              </div>
-            </div>
+          {CONCEPT_STAT_ROWS.map((row) => {
+            const v1 = c1.metrics[row.key];
+            const v2 = c2.metrics[row.key];
+            const w1 = v1 > v2;
+            const w2 = v2 > v1;
 
-            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {activeConcept.resumoSimples}
-            </p>
-
-            <div className="rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 dark:border-sky-900/50 dark:bg-sky-950/30">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
-                💡 Analogia do Mundo Dev
-              </p>
-              <p className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">
-                {activeConcept.analogiaDev}
-              </p>
-            </div>
-
-            {/* Fluxo Visual */}
-            <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Como funciona na prática:
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {activeConcept.fluxoVisual.map((step) => (
-                  <div
-                    key={step.title}
-                    className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+            return (
+              <div key={row.key} className="space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span
+                    className={`flex items-center gap-1 ${w1
+                      ? "text-[#6129E0] dark:text-purple-300"
+                      : "text-slate-500 dark:text-slate-400"
+                      }`}
                   >
-                    <span className="text-2xl">{step.icon}</span>
-                    <h3 className="mt-2 text-xs font-extrabold text-slate-900 dark:text-white">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {step.detail}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    {w1 && <Crown className="h-3 w-3 text-[#FFA300]" />}
+                    {v1}/5
+                  </span>
+                  <span className="text-[11px] text-slate-800 dark:text-slate-200">
+                    {row.label}
+                  </span>
+                  <span
+                    className={`flex items-center gap-1 ${w2
+                      ? "text-[#0082B8] dark:text-[#3EC0EF]"
+                      : "text-slate-500 dark:text-slate-400"
+                      }`}
+                  >
+                    {v2}/5
+                    {w2 && <Crown className="h-3 w-3 text-[#FFA300]" />}
+                  </span>
+                </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl bg-emerald-50/70 p-4 dark:bg-emerald-950/25">
-                <p className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                  🛠️ Exemplo no Software
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                  {activeConcept.exemploNoDesenvolvimento}
-                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex h-2 justify-end overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-[#6129E0] transition-all duration-300"
+                      style={{ width: `${(v1 / 5) * 100}%` }}
+                    />
+                  </div>
+                  <div className="flex h-2 justify-start overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-[#00A1E0] transition-all duration-300"
+                      style={{ width: `${(v2 / 5) * 100}%` }}
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="rounded-2xl bg-blue-50/70 p-4 dark:bg-sky-950/25">
-                <p className="text-xs font-extrabold text-blue-800 dark:text-sky-300">
-                  🎯 Quando usar
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                  {activeConcept.quandoUsar}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-rose-50/70 p-4 dark:bg-rose-950/25">
-                <p className="text-xs font-extrabold text-rose-800 dark:text-rose-300">
-                  🚫 Erro comum
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                  {activeConcept.erroComumDeIniciante}
-                </p>
-              </div>
+            );
+          })}
+        </div>
+
+        {/* Tags Ultra-Objetivas + Exemplo de 1 Linha */}
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
+            <span className="text-[11px] font-extrabold text-[#6129E0] dark:text-purple-300">
+              Quando usar / Evitar:
+            </span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {c1.useTags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-[#6129E0] dark:bg-[#6129E0]/25 dark:text-purple-200"
+                >
+                  ✅ {t}
+                </span>
+              ))}
+              {c1.avoidTags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-500/15 dark:text-rose-200"
+                >
+                  🚫 {t}
+                </span>
+              ))}
             </div>
+            <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              💡 Ex.: {c1.miniExample}
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
+            <span className="text-[11px] font-extrabold text-[#0082B8] dark:text-sky-300">
+              Quando usar / Evitar:
+            </span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {c2.useTags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-[#00A1E0]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#036994] dark:bg-[#00A1E0]/20 dark:text-sky-200"
+                >
+                  ✅ {t}
+                </span>
+              ))}
+              {c2.avoidTags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-500/15 dark:text-rose-200"
+                >
+                  🚫 {t}
+                </span>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              💡 Ex.: {c2.miniExample}
+            </p>
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

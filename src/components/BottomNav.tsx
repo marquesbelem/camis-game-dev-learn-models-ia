@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { BookOpen, FlaskConical, HeartHandshake, Map } from "lucide-react";
+import { Cpu, FlaskConical, HeartHandshake, Swords } from "lucide-react";
 
-export type AppTab = "trail" | "codex" | "simulator" | "community";
+export type AppTab = "models" | "concepts" | "simulator" | "community";
 
 interface BottomNavProps {
   activeTab: AppTab;
@@ -16,16 +16,21 @@ const NAV_ITEMS: Array<{
   mobileLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "trail", label: "Trilha de Missões", mobileLabel: "Trilha", icon: Map },
   {
-    id: "codex",
-    label: "Guia & Modelos",
-    mobileLabel: "Guia",
-    icon: BookOpen,
+    id: "models",
+    label: "Modelos VS",
+    mobileLabel: "Modelos",
+    icon: Swords,
+  },
+  {
+    id: "concepts",
+    label: "Conceitos VS",
+    mobileLabel: "Conceitos",
+    icon: Cpu,
   },
   {
     id: "simulator",
-    label: "Simulador Aberto",
+    label: "Simulador",
     mobileLabel: "Simulador",
     icon: FlaskConical,
   },
