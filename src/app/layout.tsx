@@ -6,6 +6,7 @@ import { HeaderHUD } from "@/components/HeaderHUD";
 import { BottomNav } from "@/components/BottomNav";
 import { FooterSignature } from "@/components/FooterSignature";
 import { SITE_CONFIG } from "@/config/site";
+import { Analytics } from "@vercel/analytics/next"
 
 const bungee = Bungee({
   weight: "400",
@@ -154,6 +155,7 @@ export default function RootLayout({
             <FooterSignature />
           </div>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
