@@ -19,42 +19,6 @@ export function JsonLdScript({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-export function FaqAccordionList({
-  title,
-  items,
-}: {
-  title: string;
-  items: DuelFaqItem[];
-}) {
-  return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
-        {title}
-      </h2>
-      <div className="mt-3 space-y-2.5">
-        {items.map((item) => (
-          <details
-            key={item.question}
-            className="group rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
-          >
-            <summary className="cursor-pointer list-none text-xs font-extrabold text-slate-900 sm:text-sm dark:text-white">
-              <span className="flex items-center justify-between gap-2">
-                <span>{item.question}</span>
-                <span className="shrink-0 text-[#00A1E0] transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </span>
-            </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-              {item.answer}
-            </p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function ModelsSeoCatalog() {
   const modelDuels = CURATED_DUELS.filter((d) => d.kind === "models");
 
@@ -135,11 +99,6 @@ export function ModelsSeoCatalog() {
           ))}
         </div>
       </details>
-
-      <FaqAccordionList
-        title="❓ Perguntas Frequentes sobre Claude, Gemini e Antigravity"
-        items={MODELS_PAGE_FAQ}
-      />
     </div>
   );
 }
@@ -211,11 +170,6 @@ export function ConceptsSeoCatalog() {
           ))}
         </div>
       </details>
-
-      <FaqAccordionList
-        title="❓ Perguntas Frequentes sobre Arquiteturas de IA"
-        items={CONCEPTS_PAGE_FAQ}
-      />
     </div>
   );
 }
@@ -273,11 +227,6 @@ export function SimulatorSeoGuide() {
           ))}
         </div>
       </details>
-
-      <FaqAccordionList
-        title="❓ Dúvidas Frequentes sobre Escolha de Modelos"
-        items={SIMULATOR_PAGE_FAQ}
-      />
     </div>
   );
 }

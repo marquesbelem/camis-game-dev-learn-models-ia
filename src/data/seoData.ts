@@ -350,44 +350,6 @@ export function findCuratedDuelByPair(
   );
 }
 
-export function buildDuelFaq(duel: CuratedDuel): DuelFaqItem[] {
-  if (duel.kind === "models") {
-    const m1 = getModelById(duel.p1) ?? AI_MODELS[0];
-    const m2 = getModelById(duel.p2) ?? AI_MODELS[1];
-    return [
-      {
-        question: `Qual é melhor entre ${m1.name} e ${m2.name}?`,
-        answer: duel.verdictSummary,
-      },
-      {
-        question: `Quando vale mais a pena usar ${m1.shortName}?`,
-        answer: `${duel.whenChooseP1} Exemplo prático: ${m1.exemploRealDev}`,
-      },
-      {
-        question: `Quando vale mais a pena usar ${m2.shortName}?`,
-        answer: `${duel.whenChooseP2} Exemplo prático: ${m2.exemploRealDev}`,
-      },
-    ];
-  }
-
-  const c1 = getConceptById(duel.p1) ?? AI_CONCEPTS[0];
-  const c2 = getConceptById(duel.p2) ?? AI_CONCEPTS[1];
-  return [
-    {
-      question: `Qual a diferença prática entre ${c1.shortName} e ${c2.shortName}?`,
-      answer: duel.verdictSummary,
-    },
-    {
-      question: `Quando usar ${c1.shortName}?`,
-      answer: `${duel.whenChooseP1} Exemplo: ${c1.miniExample}`,
-    },
-    {
-      question: `Quando usar ${c2.shortName}?`,
-      answer: `${duel.whenChooseP2} Exemplo: ${c2.miniExample}`,
-    },
-  ];
-}
-
 export const MODELS_PAGE_FAQ: DuelFaqItem[] = [
   {
     question: "Qual a diferença prática entre Claude e Gemini para programação?",

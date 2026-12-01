@@ -2,15 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodexView } from "@/components/CodexView";
-import {
-  FaqAccordionList,
-  JsonLdScript,
-} from "@/components/SeoAccordionSection";
+import { JsonLdScript } from "@/components/SeoAccordionSection";
 import { buildShareMetadata, SITE_CONFIG } from "@/config/site";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
 import { AI_MODELS, getModelById } from "@/data/modelsData";
 import {
-  buildDuelFaq,
   CURATED_DUELS,
   getDuelBySlug,
 } from "@/data/seoData";
@@ -51,8 +47,6 @@ export default async function DuelPage({
   if (!duel) {
     notFound();
   }
-
-  const faqItems = buildDuelFaq(duel);
   const parentHref = duel.kind === "models" ? "/" : "/conceitos";
   const parentLabel = duel.kind === "models" ? "Modelos VS" : "Conceitos VS";
 
@@ -85,18 +79,7 @@ export default async function DuelPage({
             item: `${SITE_CONFIG.url}/duelo/${duel.slug}`,
           },
         ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqItems.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
-        })),
-      },
+      }
     ],
   };
 
@@ -214,12 +197,6 @@ export default async function DuelPage({
           )}
         </article>
       </section>
-
-      {/* FAQ do Duelo */}
-      <FaqAccordionList
-        title={`❓ Perguntas Frequentes: ${p1Spec.shortName} vs ${p2Spec.shortName}`}
-        items={faqItems}
-      />
 
       {/* Outros Duelos Relacionados */}
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
