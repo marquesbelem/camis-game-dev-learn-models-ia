@@ -4,22 +4,15 @@ import {
   JsonLdScript,
   SimulatorSeoGuide,
 } from "@/components/SeoAccordionSection";
+import { buildShareMetadata } from "@/config/site";
 import { SIMULATOR_PAGE_FAQ } from "@/data/seoData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildShareMetadata({
   title: "Simulador: Qual Modelo de IA Usar no Seu Projeto?",
   description:
-    "Ajuste complexidade, tamanho de contexto (até 1M+ tokens), multimodalidade e prioridade de custo para descobrir o modelo ideal entre Claude, Gemini API e Antigravity.",
-  alternates: {
-    canonical: "/simulador",
-  },
-  openGraph: {
-    title: "Simulador: Qual Modelo de IA Usar no Seu Projeto?",
-    description:
-      "Recomendação prática e gratuita entre Claude (Haiku, Sonnet, Opus) e Gemini (Flash-Lite, Flash, Pro, Antigravity Gemini 4).",
-    url: "/simulador",
-  },
-};
+    "Ajuste complexidade, contexto (até 1M+ tokens), multimodalidade e custo para descobrir o modelo ideal entre Claude, Gemini e Antigravity.",
+  path: "/simulador",
+});
 
 const simulatorJsonLd = {
   "@context": "https://schema.org",

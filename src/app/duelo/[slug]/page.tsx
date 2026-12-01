@@ -6,7 +6,7 @@ import {
   FaqAccordionList,
   JsonLdScript,
 } from "@/components/SeoAccordionSection";
-import { SITE_CONFIG } from "@/config/site";
+import { buildShareMetadata, SITE_CONFIG } from "@/config/site";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
 import { AI_MODELS, getModelById } from "@/data/modelsData";
 import {
@@ -31,24 +31,14 @@ export async function generateMetadata({
   const duel = getDuelBySlug(slug);
   if (!duel) return {};
 
-  return {
+  return buildShareMetadata({
     title: duel.seoTitle,
     description: duel.metaDescription,
-    alternates: {
-      canonical: `/duelo/${duel.slug}`,
-    },
-    openGraph: {
-      type: "article",
-      title: duel.seoTitle,
-      description: duel.metaDescription,
-      url: `/duelo/${duel.slug}`,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: duel.seoTitle,
-      description: duel.metaDescription,
-    },
-  };
+    path: `/duelo/${duel.slug}`,
+    type: "article",
+    imageUrl: `/duelo/${duel.slug}/opengraph-image`,
+    imageAlt: `${duel.seoTitle} — ${SITE_CONFIG.name}`,
+  });
 }
 
 export default async function DuelPage({

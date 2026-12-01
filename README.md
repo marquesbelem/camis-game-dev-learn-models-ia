@@ -1,4 +1,4 @@
-# Camis AI Arena VS — Domine Modelos de IA (Claude vs. Gemini & Antigravity)
+# AI Arena VS — Domine Modelos de IA (Claude vs. Gemini & Antigravity)
 
 Uma aplicação web **mobile-first**, gratuita e gamificada para desenvolvedores(as) aprenderem de forma intuitiva, visual e dinâmica **para qual finalidade usar cada modelo de IA (Claude vs. Gemini & Google Antigravity)** no desenvolvimento de software, além de dominar os conceitos essenciais da Engenharia de IA moderna.
 
@@ -31,13 +31,13 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
 ## 🕹️ Recursos da Plataforma
 
 - **Arena `Modelos VS` (`/`):**
-  - Duelos clássicos em 1 toque (*Sonnet 5.5 vs 3.8 Flash*, *4 Hydrogen vs 4 Neon*, *Opus 5.5 vs 4 Carbon*, *Orchestrator vs Opus*, *Haiku vs Flash-Lite*).
+  - Duelos clássicos em 1 toque (*Sonnet 5.5 vs 3.8 Flash*, *Slides & Relatórios: Sonnet 5.5 vs 3.1 Pro*, *4 Hydrogen vs 4 Neon*, *Opus 5.5 vs 4 Carbon*, *Orchestrator vs Opus*, *Haiku vs Flash-Lite*).
   - Seletor `Trocar ▾` integrado nos cards `P1` e `P2`, selos de status de Thinking nos cards, placar frente a frente em 5 atributos com `👑` e deltas ao vivo, além do **Medidor de Esforço do Antigravity** (`Low` → `Extra`) vinculado aos lutadores.
-  - Barra **`🔗 Compartilhar Duelo`** (`navigator.share` ou cópia para o clipboard com URL canônica `/duelo/[slug]` ou `?p1=&p2=`), atalho **`📄 Ver análise completa`**, catálogo completo dos 11 modelos e FAQ em acordeões nativos (`<details>`).
+  - Barra **`🔗 Compartilhar Duelo`** (`navigator.share` ou cópia para o clipboard com URL canônica `/duelo/[slug]` ou `?p1=&p2=`), card de **Veredito Rápido** na arena, atalho **`📄 Ver análise completa`**, catálogo completo dos 11 modelos e FAQ em acordeões nativos (`<details>`).
 - **Arena `Conceitos VS` (`/conceitos`):**
   - Compare frente a frente **Machine Learning**, **PLN**, **LLMs / GenAI**, **RAG** e **Agentes de IA** com duelos prontos, barras de atributos (`Velocidade`, `Economia`, `Criação`, `Dados Privados`, `Autonomia`), compartilhamento de duelo, guia completo dos 5 conceitos e FAQ.
-- **18 Páginas Estáticas de Duelos (`/duelo/[slug]`):**
-  - 13 comparativos curados de Modelos + 5 de Conceitos pré-renderizados via SSG com veredito direto, Arena interativa pré-carregada, análise editorial lado a lado (*Quando escolher P1 vs P2*), breadcrumbs navegáveis, FAQ específico e card Open Graph `1200x630` exclusivo por duelo.
+- **19 Páginas Estáticas de Duelos (`/duelo/[slug]`):**
+  - 14 comparativos curados de Modelos + 5 de Conceitos pré-renderizados via SSG com veredito direto, Arena interativa pré-carregada, análise editorial lado a lado (*Quando escolher P1 vs P2*), breadcrumbs navegáveis, FAQ específico e card Open Graph `1200x630` exclusivo por duelo.
 - **Simulador — "Qual Modelo Usar?" (`/simulador`):**
   - Ajuste complexidade, tamanho de contexto, multimodalidade e prioridade para receber recomendação tripla em tempo real (**Claude**, **Gemini API** e **Google Antigravity**), acompanhada de guia de critérios arquiteturais e FAQ.
 - **Apoie & Livro Recomendado (`/apoie`):**
@@ -51,7 +51,7 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
 
 A aplicação utiliza **Next.js App Router** com pré-renderização estática (SSG), dados estruturados e otimização para buscadores tradicionais e motores de resposta por IA (GEO):
 
-- **Rotas principais:** `/` (Modelos VS), `/conceitos`, `/simulador`, `/apoie` e `/duelo/[slug]` (18 rotas estáticas via `generateStaticParams`).
+- **Rotas principais:** `/` (Modelos VS), `/conceitos`, `/simulador`, `/apoie` e `/duelo/[slug]` (19 rotas estáticas via `generateStaticParams`).
 - **Dados Estruturados (JSON-LD):** `Organization` e `WebApplication` globais, `ItemList` + `FAQPage` nas arenas/simulador e `BreadcrumbList` + `FAQPage` nas páginas de duelo.
 - **Open Graph Dinâmico (`next/og`):** Imagem institucional em `/opengraph-image` e cards `1200x630` personalizados por duelo em `/duelo/[slug]/opengraph-image`.
 - **Descoberta & Indexação:** `/sitemap.xml`, `/robots.txt` (liberando crawlers tradicionais e bots de IA como `GPTBot`, `ClaudeBot`, `PerplexityBot` e `Google-Extended`) e `/llms.txt` em Markdown estruturado.

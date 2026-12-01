@@ -26,20 +26,9 @@ export function HeaderHUD() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
         {/* Marca Camis GameDev */}
         <Link href="/" className="flex items-center gap-3 py-1">
-          <div className="flex h-11 shrink-0 items-center justify-center rounded-2xl bg-[#f0fafe] px-2.5 py-1.5 shadow-sm ring-1 ring-blue-200 sm:h-12 sm:px-3 dark:bg-slate-900 dark:ring-sky-500/40">
-            <img
-              src={
-                mounted && theme === "dark"
-                  ? "/brand/logo-branco-azul.png"
-                  : "/brand/logo-amarelo-azul.png"
-              }
-              alt="Camis GameDev"
-              className="h-7 w-auto object-contain sm:h-8"
-            />
-          </div>
           <div className="leading-tight">
             <span className="font-display block text-xs tracking-wide text-[#00A1E0] sm:text-sm dark:text-sky-400">
-              CAMIS AI ARENA VS
+              AI Arena VS
             </span>
             <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               Claude • Gemini • Antigravity • Conceitos

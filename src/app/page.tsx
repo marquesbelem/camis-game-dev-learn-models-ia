@@ -4,29 +4,23 @@ import {
   JsonLdScript,
   ModelsSeoCatalog,
 } from "@/components/SeoAccordionSection";
-import { SITE_CONFIG } from "@/config/site";
+import { buildShareMetadata, SITE_CONFIG } from "@/config/site";
 import { AI_MODELS } from "@/data/modelsData";
 import { MODELS_PAGE_FAQ } from "@/data/seoData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildShareMetadata({
   title: SITE_CONFIG.title,
   description: SITE_CONFIG.description,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: SITE_CONFIG.title,
-    description: SITE_CONFIG.description,
-    url: "/",
-  },
-};
+  path: "/",
+  absoluteTitle: true,
+});
 
 const homeJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "ItemList",
-      name: "Modelos de IA comparados na Camis AI Arena VS",
+      name: "Modelos de IA comparados na AI Arena VS",
       itemListElement: AI_MODELS.map((model, index) => ({
         "@type": "ListItem",
         position: index + 1,

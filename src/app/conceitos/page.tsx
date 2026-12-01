@@ -4,23 +4,16 @@ import {
   ConceptsSeoCatalog,
   JsonLdScript,
 } from "@/components/SeoAccordionSection";
+import { buildShareMetadata } from "@/config/site";
 import { AI_CONCEPTS } from "@/data/conceptsData";
 import { CONCEPTS_PAGE_FAQ } from "@/data/seoData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildShareMetadata({
   title: "Conceitos de IA: ML vs. PLN vs. LLMs vs. RAG vs. Agentes",
   description:
-    "Compare na prática Machine Learning, PLN, LLMs (IA Generativa), RAG e Agentes de IA em velocidade, economia, criação, dados privados e autonomia.",
-  alternates: {
-    canonical: "/conceitos",
-  },
-  openGraph: {
-    title: "Conceitos de IA: ML vs. PLN vs. LLMs vs. RAG vs. Agentes",
-    description:
-      "Arena 1v1 interativa para entender quando usar ML clássico, PLN, LLMs puros, RAG ou Agentes autônomos.",
-    url: "/conceitos",
-  },
-};
+    "Compare na prática Machine Learning, PLN, LLMs, RAG e Agentes de IA em velocidade, economia, criação, dados privados e autonomia.",
+  path: "/conceitos",
+});
 
 const conceptsJsonLd = {
   "@context": "https://schema.org",

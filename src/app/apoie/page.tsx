@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
 import { CommunityView } from "@/components/CommunityView";
+import { buildShareMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildShareMetadata({
   title: "Apoie o Projeto & Livro Recomendado de Engenharia de IA",
   description:
-    "A Camis AI Arena VS é 100% gratuita para a comunidade dev. Apoie via Pix ou conheça nossa recomendação de livro para Engenharia de IA em produção.",
-  alternates: {
-    canonical: "/apoie",
-  },
-  openGraph: {
-    title: "Apoie o Projeto & Livro Recomendado de Engenharia de IA",
-    description:
-      "Plataforma educacional gratuita para aprender modelos Claude, Gemini e Engenharia de IA na prática.",
-    url: "/apoie",
-  },
-};
+    "A AI Arena VS é 100% gratuita para a comunidade dev. Apoie via Pix ou conheça nossa recomendação de livro de Engenharia de IA.",
+  path: "/apoie",
+});
 
 export default function ApoiePage() {
   return <CommunityView />;

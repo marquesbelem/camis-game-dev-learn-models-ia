@@ -22,7 +22,7 @@ export interface CuratedDuel {
 
 export const CURATED_DUELS: CuratedDuel[] = [
   // =========================================================================
-  // 13 DUELOS CURADOS DE MODELOS
+  // 14 DUELOS CURADOS DE MODELOS
   // =========================================================================
   {
     slug: "claude-sonnet-vs-gemini-flash",
@@ -39,6 +39,22 @@ export const CURATED_DUELS: CuratedDuel[] = [
       "Features diárias de backend/frontend, endpoints com testes de integração e refatoração limpa.",
     whenChooseP2:
       "Debugging visual com vídeo/print da UI, agentes rápidos em tempo real e menor custo na API.",
+  },
+  {
+    slug: "claude-sonnet-vs-gemini-pro-slides-relatorios",
+    kind: "models",
+    p1: "claude-sonnet",
+    p2: "gemini-pro",
+    h1: "Claude Sonnet 5.5 vs Gemini 3.1 Pro: Qual é Melhor para Gerar Slides e Relatórios?",
+    seoTitle: "Claude Sonnet 5.5 vs Gemini 3.1 Pro (Slides e Relatórios) — Comparativo 1v1",
+    metaDescription:
+      "Descubra qual IA é melhor para gerar slides e relatórios: compare Claude Sonnet 5.5 (storytelling, copy executivo e decks visuais) vs Gemini 3.1 Pro (síntese de múltiplos PDFs, planilhas e gráficos em 1M+ tokens).",
+    verdictSummary:
+      "Para gerar slides, escolha Claude Sonnet 5.5 pelo storytelling executivo, copy enxuto e decks visuais ágeis. Para relatórios densos, escolha Gemini 3.1 Pro para cruzar dezenas de PDFs, planilhas e gráficos em 1M+ tokens.",
+    whenChooseP1:
+      "Gerar slides executivos, decks visuais (HTML/React/Marp/PPTX), storytelling claro e textos prontos para apresentar com rapidez e ótimo custo.",
+    whenChooseP2:
+      "Consolidar relatórios extensos cruzando múltiplos PDFs, planilhas grandes, gráficos/imagens em 1M+ tokens e fluxos no Google Workspace.",
   },
   {
     slug: "claude-sonnet-vs-gemini-4-neon",
@@ -392,6 +408,11 @@ export const MODELS_PAGE_FAQ: DuelFaqItem[] = [
     question: "Qual modelo escolher para alto volume e menor custo via API?",
     answer:
       "Para centenas de milhares de requisições simples (logs, moderação, tradução em lote, triagem JSON), escolha Gemini Flash-Lite ou Claude Haiku, ambos com velocidade e economia 5/5.",
+  },
+  {
+    question: "Qual modelo é melhor para gerar slides e relatórios executivos?",
+    answer:
+      "Para gerar slides, Claude Sonnet 5.5 costuma entregar melhor storytelling executivo, copy enxuto e decks visuais em HTML/Marp/PPTX com ótimo custo. Para relatórios densos que cruzam dezenas de PDFs, planilhas e gráficos, Gemini 3.1 Pro vence pela janela de 1M+ tokens e multimodalidade nativa (e no Antigravity o Nano Banana 2 ajuda a gerar diagramas e visuais).",
   },
 ];
 

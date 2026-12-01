@@ -23,7 +23,7 @@ export function FooterSignature() {
           />
           <div>
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              Camis AI Arena VS • Plataforma Educacional Gratuita
+              AI Arena VS • Plataforma Educacional Gratuita
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Comparativos diretos Claude vs. Gemini, Antigravity e Conceitos de IA

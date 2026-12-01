@@ -315,7 +315,7 @@ export const AI_MODELS: AIModelSpec[] = [
     tagline:
       "Flagship para raciocínio estrutural, repositórios inteiros via API e Antigravity Enterprise.",
     superpower: "Engole monorepos inteiros + diagramas em 1M+ tokens",
-    useTags: ["Monorepo inteiro", "Algoritmo denso", "Diagramas + Código"],
+    useTags: ["Monorepo inteiro", "Algoritmo denso", "Diagramas + Código", "Relatórios 1M+"],
     avoidTags: ["Classificar tags", "Autocomplete simples"],
     contextWindowLabel: "1M+ tokens",
     costLabel: "$$$ Flagship",
@@ -324,6 +324,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Raciocínio estrutural profundo e compreensão simultânea de bases de código gigantescas e documentação extensa.",
     melhorPara: [
       "Ingerir repositórios inteiros + specs em 1 contexto",
+      "Relatórios densos cruzando dezenas de PDFs, planilhas e gráficos",
       "Projetar arquiteturas e algoritmos complexos",
       "Análise multimodal profunda de diagramas",
     ],
@@ -421,7 +422,7 @@ export const AI_MODELS: AIModelSpec[] = [
     tierLabel: "Equilíbrio Diário (API & Antigravity)",
     tagline: "O padrão ouro diário da família Claude para código limpo e debugging.",
     superpower: "Código limpo e cirúrgico no dia a dia da sprint",
-    useTags: ["Features diárias", "Testes unitários", "Review de PR"],
+    useTags: ["Features diárias", "Testes unitários", "Review de PR", "Slides & Decks"],
     avoidTags: ["Milhões de logs", "Ambiguidade extrema"],
     contextWindowLabel: "1M tokens",
     costLabel: "$$ Moderado",
@@ -430,6 +431,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Combina excelente qualidade de código e velocidade. No Antigravity atua como Claude Sonnet 5.5 (thinking) e Executor.",
     melhorPara: [
       "Desenvolvimento diário de features e endpoints",
+      "Apresentações (slides HTML/Marp), storytelling e textos executivos",
       "Debugging de stack traces e testes unitários",
       "Executor ágil em fluxos agênticos",
     ],

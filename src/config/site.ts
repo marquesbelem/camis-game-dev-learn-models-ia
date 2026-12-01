@@ -1,18 +1,23 @@
+import type { Metadata } from "next";
+
 function resolveSiteUrl(): string {
-  const raw = "https://ai-arena-vs.vercel.app";
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://ai-arena-vs.vercel.app";
 
   return raw.replace(/\/+$/, "");
 }
 
 export const SITE_CONFIG = {
-  name: "Camis AI Arena VS",
+  name: "AI Arena VS",
   shortName: "AI Arena VS",
   url: resolveSiteUrl(),
-  title:
-    "Camis AI Arena VS — Claude vs. Gemini, Antigravity e Engenharia de IA",
+  title: "AI Arena VS — Claude vs. Gemini & Engenharia de IA",
   description:
-    "Comparador interativo 1v1 e simulador gratuito para desenvolvedores escolherem entre Claude (Haiku, Sonnet 5.5, Opus 5.5), Gemini (3.8 Flash, 3.1 Pro, Flash-Lite), Google Antigravity Gemini 4 (Hydrogen, Neon, Carbon, Argon, Orchestrator), RAG, ML, PLN, LLMs e Agentes de IA.",
+    "Arena 1v1 interativa e simulador gratuito para escolher na prática entre Claude, Gemini, Google Antigravity (Gemini 4), RAG, ML, PLN e Agentes de IA.",
   locale: "pt_BR",
+  ogImage: "/og-banner.png",
+  ogImageAlt:
+    "AI Arena VS — Comparador 1v1 de Claude, Gemini, Google Antigravity e Engenharia de IA",
   keywords: [
     "Claude vs Gemini",
     "qual modelo de IA usar",
@@ -41,3 +46,67 @@ export const SITE_CONFIG = {
     url: "http://cmbelem.vercel.app/",
   },
 } as const;
+
+export interface ShareMetadataOptions {
+  title: string;
+  description: string;
+  path?: string;
+  type?: "website" | "article";
+  imageUrl?: string;
+  imageAlt?: string;
+  absoluteTitle?: boolean;
+}
+
+/**
+ * Gera metadados completos de compartilhamento (SEO, Open Graph e Twitter)
+ * evitando que o shallow merge do Next.js App Router remova og:image ou twitter:image.
+ */
+export function buildShareMetadata({
+  title,
+  description,
+  path = "/",
+  type = "website",
+  imageUrl = SITE_CONFIG.ogImage,
+  imageAlt = SITE_CONFIG.ogImageAlt,
+  absoluteTitle = false,
+}: ShareMetadataOptions): Metadata {
+  const socialTitle = title.includes(SITE_CONFIG.name)
+    ? title
+    : `${title} | ${SITE_CONFIG.name}`;
+
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
+    description,
+    alternates: {
+      canonical: path,
+    },
+    openGraph: {
+      type,
+      locale: SITE_CONFIG.locale,
+      siteName: SITE_CONFIG.name,
+      url: path,
+      title: socialTitle,
+      description,
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: imageAlt,
+          type: "image/png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: [
+        {
+          url: imageUrl,
+          alt: imageAlt,
+        },
+      ],
+    },
+  };
+}

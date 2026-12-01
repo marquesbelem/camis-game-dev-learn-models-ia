@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B192C"/>
+      <stop offset="52%" stop-color="#053750"/>
+      <stop offset="100%" stop-color="#0082B8"/>
+    </linearGradient>
+    <linearGradient id="star" x1="120" y1="100" x2="392" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="55%" stop-color="#FFA300"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="215" y1="175" x2="295" y2="335" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="10"/>
+  <!-- Estrela de 8 pontas Camis GameDev -->
+  <polygon
+    points="256,70 302,144 388,124 368,210 442,256 368,302 388,388 302,368 256,442 210,368 124,388 144,302 70,256 144,210 124,124 210,144"
+    fill="url(#star)"
+  />
+  <!-- Núcleo escuro -->
+  <circle cx="256" cy="256" r="88" fill="#0F172A" stroke="#38BDF8" stroke-width="10"/>
+  <!-- Raio central de duelo -->
+  <polygon
+    points="272,188 214,264 252,264 238,326 300,246 260,246"
+    fill="url(#bolt)"
+  />
+</svg>

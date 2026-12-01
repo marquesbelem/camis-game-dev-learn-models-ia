@@ -49,6 +49,12 @@ const MODEL_PRESETS: Array<{
       p2: "gemini-flash",
     },
     {
+      id: "slides-reports",
+      label: "📊 Slides & Relatórios: Sonnet 5.5 vs 3.1 Pro",
+      p1: "claude-sonnet",
+      p2: "gemini-pro",
+    },
+    {
       id: "antigravity",
       label: "🚀 Antigravity: 4 Hydrogen vs 4 Neon",
       p1: "gemini-4-hydrogen",
@@ -275,7 +281,7 @@ export function CodexView({
   const hasAdjustableModel = m1CanAdjust || m2CanAdjust;
   const anySupportsExtra = Boolean(
     m1.supportedThinkingLevels?.includes("Extra") ||
-      m2.supportedThinkingLevels?.includes("Extra")
+    m2.supportedThinkingLevels?.includes("Extra")
   );
   const isExtraLockedForPair = hasAdjustableModel && !anySupportsExtra;
   const effectiveThinkingIdx =
@@ -345,8 +351,8 @@ export function CodexView({
     const absoluteUrl = `${window.location.origin}${sharePath}`;
     const title =
       mode === "models"
-        ? `${m1.shortName} vs ${m2.shortName} — Camis AI Arena VS`
-        : `${c1.shortName} vs ${c2.shortName} — Camis AI Arena VS`;
+        ? `${m1.shortName} vs ${m2.shortName} — AI Arena VS`
+        : `${c1.shortName} vs ${c2.shortName} — AI Arena VS`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
@@ -406,6 +412,57 @@ export function CodexView({
     </div>
   );
 
+  const renderQuickVerdict = () => {
+    if (!showAnalysisLink || !matchedCuratedDuel) return null;
+
+    const isNormalOrder = matchedCuratedDuel.p1 === currentP1;
+    const p1Name = mode === "models" ? m1.shortName : c1.shortName;
+    const p2Name = mode === "models" ? m2.shortName : c2.shortName;
+    const p1Tip = isNormalOrder
+      ? matchedCuratedDuel.whenChooseP1
+      : matchedCuratedDuel.whenChooseP2;
+    const p2Tip = isNormalOrder
+      ? matchedCuratedDuel.whenChooseP2
+      : matchedCuratedDuel.whenChooseP1;
+
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-3.5 text-xs shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900/75">
+        <p className="leading-relaxed text-slate-700 dark:text-slate-200">
+          <strong className="font-extrabold text-[#0082B8] dark:text-sky-300">
+            ⚡ Veredito Rápido:
+          </strong>{" "}
+          {matchedCuratedDuel.verdictSummary}
+        </p>
+        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:bg-slate-950/60 dark:text-slate-300">
+            <strong
+              className={
+                mode === "models"
+                  ? "text-[#0082B8] dark:text-sky-300"
+                  : "text-[#6129E0] dark:text-purple-300"
+              }
+            >
+              {mode === "models" ? "🟦" : "🟣"} {p1Name}:
+            </strong>{" "}
+            {p1Tip}
+          </div>
+          <div className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:bg-slate-950/60 dark:text-slate-300">
+            <strong
+              className={
+                mode === "models"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-[#0082B8] dark:text-sky-300"
+              }
+            >
+              {mode === "models" ? "🟧" : "🟦"} {p2Name}:
+            </strong>{" "}
+            {p2Tip}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // =========================================================================
   // MODO 1: MODELOS VS
   // =========================================================================
@@ -417,24 +474,33 @@ export function CodexView({
       <section className="space-y-5">
         {/* Duelos Clássicos em 1 Toque */}
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {MODEL_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => {
-                playTapSfx();
-                setP1ModelId(preset.p1);
-                setP2ModelId(preset.p2);
-                setOpenModelPicker(null);
-              }}
-              className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 transition-all hover:border-[#00A1E0] hover:text-[#0082B8] active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-            >
-              {preset.label}
-            </button>
-          ))}
+          {MODEL_PRESETS.map((preset) => {
+            const isActive =
+              (p1ModelId === preset.p1 && p2ModelId === preset.p2) ||
+              (p1ModelId === preset.p2 && p2ModelId === preset.p1);
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  playTapSfx();
+                  setP1ModelId(preset.p1);
+                  setP2ModelId(preset.p2);
+                  setOpenModelPicker(null);
+                }}
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 ${isActive
+                    ? "border-[#00A1E0] bg-[#F0FAFE] text-[#0082B8] ring-1 ring-[#00A1E0]/40 dark:border-sky-400 dark:bg-[#00A1E0]/20 dark:text-sky-200"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                  }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
 
         {renderShareBar()}
+        {renderQuickVerdict()}
 
         {/* PALCO CENTRAL P1 VS P2 */}
         <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#F0FAFE] via-white to-amber-50/50 p-4 text-slate-900 shadow-sm sm:p-6 dark:border-slate-800 dark:from-[#0F172A] dark:via-[#07263B] dark:to-[#0F172A] dark:text-white dark:shadow-xl">
@@ -711,14 +777,14 @@ export function CodexView({
               const v2 = m2Resolved.metrics[row.key];
               const d1 =
                 row.key === "velocidade" ||
-                row.key === "raciocinio" ||
-                row.key === "economiaCusto"
+                  row.key === "raciocinio" ||
+                  row.key === "economiaCusto"
                   ? m1Resolved.deltas[row.key]
                   : 0;
               const d2 =
                 row.key === "velocidade" ||
-                row.key === "raciocinio" ||
-                row.key === "economiaCusto"
+                  row.key === "raciocinio" ||
+                  row.key === "economiaCusto"
                   ? m2Resolved.deltas[row.key]
                   : 0;
               const w1 = v1 > v2;
@@ -737,11 +803,10 @@ export function CodexView({
                       {v1}/5
                       {d1 !== 0 && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                            d1 > 0
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${d1 > 0
                               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                               : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-                          }`}
+                            }`}
                         >
                           {d1 > 0 ? `+${d1}` : d1}
                         </span>
@@ -758,11 +823,10 @@ export function CodexView({
                     >
                       {d2 !== 0 && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                            d2 > 0
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${d2 > 0
                               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                               : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-                          }`}
+                            }`}
                         >
                           {d2 > 0 ? `+${d2}` : d2}
                         </span>
@@ -817,13 +881,12 @@ export function CodexView({
                         playTapSfx();
                         setActiveThinkingIdx(idx);
                       }}
-                      className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${
-                        isLockedExtra
+                      className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${isLockedExtra
                           ? "cursor-not-allowed bg-slate-100 text-slate-400 opacity-50 dark:bg-slate-800/70 dark:text-slate-500"
                           : isActive
                             ? "bg-[#00A1E0] text-white shadow-sm"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                      }`}
+                        }`}
                     >
                       {isLockedExtra ? `🔒 ${lvl.level}` : lvl.level}
                     </button>
@@ -838,11 +901,10 @@ export function CodexView({
                 <>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-bold ${
-                        m1Resolved.isAdjustable
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${m1Resolved.isAdjustable
                           ? "bg-[#00A1E0]/15 text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300"
                           : "bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                      }`}
+                        }`}
                     >
                       🟦 {m1.shortName}:{" "}
                       {m1Resolved.isAdjustable
@@ -852,11 +914,10 @@ export function CodexView({
                         : m1.thinkingLevels ?? "Fixo"}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-bold ${
-                        m2Resolved.isAdjustable
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${m2Resolved.isAdjustable
                           ? "bg-[#FFA300]/20 text-amber-800 dark:bg-[#FFA300]/20 dark:text-amber-300"
                           : "bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                      }`}
+                        }`}
                     >
                       🟧 {m2.shortName}:{" "}
                       {m2Resolved.isAdjustable
@@ -989,24 +1050,33 @@ export function CodexView({
     <section className="space-y-5">
       {/* Duelos Clássicos de Conceitos em 1 Toque */}
       <div className="flex gap-2 overflow-x-auto pb-1">
-        {CONCEPT_PRESETS.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            onClick={() => {
-              playTapSfx();
-              setP1ConceptId(preset.p1);
-              setP2ConceptId(preset.p2);
-              setOpenConceptPicker(null);
-            }}
-            className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 transition-all hover:border-[#00A1E0] hover:text-[#0082B8] active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-          >
-            {preset.label}
-          </button>
-        ))}
+        {CONCEPT_PRESETS.map((preset) => {
+          const isActive =
+            (p1ConceptId === preset.p1 && p2ConceptId === preset.p2) ||
+            (p1ConceptId === preset.p2 && p2ConceptId === preset.p1);
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => {
+                playTapSfx();
+                setP1ConceptId(preset.p1);
+                setP2ConceptId(preset.p2);
+                setOpenConceptPicker(null);
+              }}
+              className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 ${isActive
+                  ? "border-[#6129E0] bg-purple-50 text-[#6129E0] ring-1 ring-[#6129E0]/35 dark:border-purple-400 dark:bg-[#6129E0]/25 dark:text-purple-200"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
 
       {renderShareBar()}
+      {renderQuickVerdict()}
 
       {/* PALCO CENTRAL CONCEITO P1 VS P2 (Identidade Roxo #6129E0 vs Azul #00A1E0) */}
       <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-50/70 via-white to-[#F0FAFE] p-4 text-slate-900 shadow-sm sm:p-6 dark:border-purple-900/50 dark:from-[#17112B] dark:via-[#0F172A] dark:to-[#07263B] dark:text-white dark:shadow-xl">
