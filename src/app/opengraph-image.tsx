@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export const alt =
-  "Camis AI Quest — Domine Claude, Gemini, Google Antigravity e Engenharia de IA";
+  "Camis AI Arena VS — Domine Claude, Gemini, Google Antigravity e Engenharia de IA";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -66,7 +66,7 @@ export default async function OpenGraphImage() {
               letterSpacing: -1,
             }}
           >
-            Camis AI Quest
+            Camis AI Arena VS
           </div>
           <div
             style={{

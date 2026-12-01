@@ -97,7 +97,7 @@ export function CommunityView() {
             <a
               href={COMMUNITY_CONFIG.affiliateBook.affiliateUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-extrabold text-white shadow-md transition-all hover:bg-slate-800 active:scale-95 dark:bg-amber-400 dark:text-slate-950 dark:hover:bg-amber-300"
             >
               <span>{COMMUNITY_CONFIG.affiliateBook.ctaLabel}</span>

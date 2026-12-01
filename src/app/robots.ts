@@ -8,6 +8,10 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
       },
+      {
+        userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],
+        allow: "/",
+      },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
   };

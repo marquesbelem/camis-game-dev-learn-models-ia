@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Bungee, JetBrains_Mono, Raleway } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { HeaderHUD } from "@/components/HeaderHUD";
+import { BottomNav } from "@/components/BottomNav";
+import { FooterSignature } from "@/components/FooterSignature";
 import { SITE_CONFIG } from "@/config/site";
 
 const bungee = Bungee({
@@ -41,6 +44,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
     index: true,
     follow: true,
@@ -79,33 +85,46 @@ export const viewport: Viewport = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: SITE_CONFIG.name,
-  url: SITE_CONFIG.url,
-  description: SITE_CONFIG.description,
-  applicationCategory: "EducationalApplication",
-  operatingSystem: "Web",
-  inLanguage: "pt-BR",
-  isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "BRL",
-  },
-  author: {
-    "@type": "Organization",
-    name: SITE_CONFIG.author.name,
-    url: SITE_CONFIG.author.url,
-  },
-  teaches: [
-    "Claude Haiku, Sonnet e Opus",
-    "Gemini Flash-Lite, Flash e Pro",
-    "Google Antigravity Gemini 4 (Hydrogen, Neon, Carbon, Argon) e Orchestrator",
-    "Machine Learning (ML)",
-    "Processamento de Linguagem Natural (PLN)",
-    "IA Generativa e LLMs",
-    "RAG (Retrieval-Augmented Generation)",
-    "Agentes de IA",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_CONFIG.url}/#organization`,
+      name: SITE_CONFIG.author.name,
+      url: SITE_CONFIG.author.url,
+      logo: `${SITE_CONFIG.url}/brand/logo-amarelo-azul.png`,
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_CONFIG.url}/#webapp`,
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
+      description: SITE_CONFIG.description,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      inLanguage: "pt-BR",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "BRL",
+      },
+      author: {
+        "@id": `${SITE_CONFIG.url}/#organization`,
+      },
+      publisher: {
+        "@id": `${SITE_CONFIG.url}/#organization`,
+      },
+      teaches: [
+        "Claude Haiku, Sonnet 5.5 e Opus 5.5",
+        "Gemini Flash-Lite, 3.8 Flash e 3.1 Pro",
+        "Google Antigravity Gemini 4 (Hydrogen, Neon, Carbon, Argon) e Orchestrator",
+        "Machine Learning (ML)",
+        "Processamento de Linguagem Natural (PLN)",
+        "IA Generativa e LLMs",
+        "RAG (Retrieval-Augmented Generation)",
+        "Agentes de IA",
+      ],
+    },
   ],
 };
 
@@ -125,7 +144,16 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <div className="flex min-h-screen flex-col">
+            <HeaderHUD />
+            <BottomNav />
+            <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
+              {children}
+            </main>
+            <FooterSignature />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { isSfxMuted, playTapSfx, setSfxMuted } from "@/utils/soundEffects";
@@ -24,7 +25,7 @@ export function HeaderHUD() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-950/85">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
         {/* Marca Camis GameDev */}
-        <div className="flex items-center gap-3 py-1">
+        <Link href="/" className="flex items-center gap-3 py-1">
           <div className="flex h-11 shrink-0 items-center justify-center rounded-2xl bg-[#f0fafe] px-2.5 py-1.5 shadow-sm ring-1 ring-blue-200 sm:h-12 sm:px-3 dark:bg-slate-900 dark:ring-sky-500/40">
             <img
               src={
@@ -38,13 +39,13 @@ export function HeaderHUD() {
           </div>
           <div className="leading-tight">
             <span className="font-display block text-xs tracking-wide text-[#00A1E0] sm:text-sm dark:text-sky-400">
-              AI ARENA VS
+              CAMIS AI ARENA VS
             </span>
             <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               Claude • Gemini • Antigravity • Conceitos
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Controles de Som e Tema */}
         <div className="flex items-center gap-2">

@@ -1,15 +1,11 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { COMMUNITY_CONFIG } from "@/config/community";
-import { AppTab } from "./BottomNav";
 import { useTheme } from "./ThemeProvider";
 
-interface FooterSignatureProps {
-  onNavigate?: (tab: AppTab) => void;
-}
-
-export function FooterSignature({ onNavigate }: FooterSignatureProps) {
+export function FooterSignature() {
   const { theme, mounted } = useTheme();
 
   return (
@@ -36,15 +32,12 @@ export function FooterSignature({ onNavigate }: FooterSignatureProps) {
         </div>
 
         <div className="flex flex-col items-center gap-2 sm:items-end">
-          {onNavigate && (
-            <button
-              type="button"
-              onClick={() => onNavigate("community")}
-              className="rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
-            >
-              💛 Apoiar com Pix ou Livro Recomendado
-            </button>
-          )}
+          <Link
+            href="/apoie"
+            className="rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
+          >
+            💛 Apoiar com Pix ou Livro Recomendado
+          </Link>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
             Desenvolvido por{" "}
             <a

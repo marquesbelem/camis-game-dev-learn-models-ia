@@ -1,4 +1,4 @@
-# Camis AI Quest — Domine Modelos de IA (Claude vs. Gemini) na Prática
+# Camis AI Arena VS — Domine Modelos de IA (Claude vs. Gemini & Antigravity)
 
 Uma aplicação web **mobile-first**, gratuita e gamificada para desenvolvedores(as) aprenderem de forma intuitiva, visual e dinâmica **para qual finalidade usar cada modelo de IA (Claude vs. Gemini)** no desenvolvimento de software, além de dominar os conceitos essenciais da Engenharia de IA moderna.
 
@@ -73,7 +73,10 @@ npm run dev
 Acesse `http://localhost:3000` no navegador (ou teste no modo responsivo do DevTools para simular um smartphone).
 
 ### 🌐 Configuração de SEO em Produção
-Ao publicar (por exemplo na Vercel), defina a variável de ambiente `NEXT_PUBLIC_SITE_URL` com a URL final do seu projeto (ex.: `https://seu-dominio.vercel.app`) para que `sitemap.xml`, `robots.txt`, canonical e Open Graph apontem para o endereço correto.
+Ao publicar (por exemplo na Vercel), a URL canônica é resolvida automaticamente via `NEXT_PUBLIC_SITE_URL` ou `VERCEL_PROJECT_PRODUCTION_URL`. Você pode configurar opcionalmente:
+- `NEXT_PUBLIC_SITE_URL`: URL final do projeto (ex.: `https://seu-dominio.vercel.app`) para `sitemap.xml`, `robots.txt`, `llms.txt`, canonical e Open Graph.
+- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`: código de verificação do Google Search Console (`<meta name="google-site-verification" ... />`).
+- Rotas indexáveis geradas estaticamente: `/`, `/conceitos`, `/simulador`, `/apoie`, `/llms.txt`, `/sitemap.xml`, `/robots.txt` e os comparativos `/duelo/[slug]`.
 
 ---
 

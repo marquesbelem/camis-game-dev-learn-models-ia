@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Crown, X } from "lucide-react";
+import { Check, ChevronDown, Crown, ExternalLink, Share2, X } from "lucide-react";
 import {
   AI_MODELS,
   ANTIGRAVITY_SPECIAL_INFO,
@@ -10,6 +12,7 @@ import {
   resolveModelWithThinking,
 } from "@/data/modelsData";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
+import { findCuratedDuelByPair } from "@/data/seoData";
 import {
   ConceptId,
   ConceptMetricProfile,
@@ -27,6 +30,8 @@ import { playTapSfx } from "@/utils/soundEffects";
 
 interface CodexViewProps {
   mode: "models" | "concepts";
+  initialModelPair?: { p1: ModelId; p2: ModelId };
+  initialConceptPair?: { p1: ConceptId; p2: ConceptId };
 }
 
 const ARENA_STORAGE_KEY = "camis-ai-arena-duels-v1";
@@ -129,10 +134,21 @@ const CONCEPT_STAT_ROWS: Array<{
     { key: "autonomia", label: "🛠️ Autonomia & Tools" },
   ];
 
-export function CodexView({ mode }: CodexViewProps) {
+export function CodexView({
+  mode,
+  initialModelPair,
+  initialConceptPair,
+}: CodexViewProps) {
+  const pathname = usePathname();
+  const [copiedShare, setCopiedShare] = useState(false);
+
   // Estado Modelos VS
-  const [p1ModelId, setP1ModelId] = useState<ModelId>("claude-sonnet");
-  const [p2ModelId, setP2ModelId] = useState<ModelId>("gemini-4-neon");
+  const [p1ModelId, setP1ModelId] = useState<ModelId>(
+    initialModelPair?.p1 ?? "claude-sonnet"
+  );
+  const [p2ModelId, setP2ModelId] = useState<ModelId>(
+    initialModelPair?.p2 ?? "gemini-4-neon"
+  );
   const [openModelPicker, setOpenModelPicker] = useState<"p1" | "p2" | null>(null);
   const [rosterFilter, setRosterFilter] = useState<
     "all" | "antigravity" | ModelFamily
@@ -140,15 +156,38 @@ export function CodexView({ mode }: CodexViewProps) {
   const [activeThinkingIdx, setActiveThinkingIdx] = useState<number>(1);
 
   // Estado Conceitos VS
-  const [p1ConceptId, setP1ConceptId] = useState<ConceptId>("gen-ai-llms");
-  const [p2ConceptId, setP2ConceptId] = useState<ConceptId>("rag");
+  const [p1ConceptId, setP1ConceptId] = useState<ConceptId>(
+    initialConceptPair?.p1 ?? "gen-ai-llms"
+  );
+  const [p2ConceptId, setP2ConceptId] = useState<ConceptId>(
+    initialConceptPair?.p2 ?? "rag"
+  );
   const [openConceptPicker, setOpenConceptPicker] = useState<"p1" | "p2" | null>(
     null
   );
 
-  // Carrega últimas comparações salvas localmente
+  // Carrega query params (?p1=...&p2=...) ou últimas comparações salvas localmente
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const qP1 = params.get("p1");
+      const qP2 = params.get("p2");
+
+      let loadedFromQuery = false;
+      if (mode === "models" && !initialModelPair && qP1 && qP2) {
+        if (getModelById(qP1) && getModelById(qP2)) {
+          setP1ModelId(qP1 as ModelId);
+          setP2ModelId(qP2 as ModelId);
+          loadedFromQuery = true;
+        }
+      } else if (mode === "concepts" && !initialConceptPair && qP1 && qP2) {
+        if (getConceptById(qP1) && getConceptById(qP2)) {
+          setP1ConceptId(qP1 as ConceptId);
+          setP2ConceptId(qP2 as ConceptId);
+          loadedFromQuery = true;
+        }
+      }
+
       const raw = window.localStorage.getItem(ARENA_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as {
@@ -158,17 +197,21 @@ export function CodexView({ mode }: CodexViewProps) {
           p2ConceptId?: ConceptId;
           activeThinkingIdx?: number;
         };
-        if (parsed.p1ModelId && getModelById(parsed.p1ModelId)) {
-          setP1ModelId(parsed.p1ModelId);
+        if (!initialModelPair && !loadedFromQuery) {
+          if (parsed.p1ModelId && getModelById(parsed.p1ModelId)) {
+            setP1ModelId(parsed.p1ModelId);
+          }
+          if (parsed.p2ModelId && getModelById(parsed.p2ModelId)) {
+            setP2ModelId(parsed.p2ModelId);
+          }
         }
-        if (parsed.p2ModelId && getModelById(parsed.p2ModelId)) {
-          setP2ModelId(parsed.p2ModelId);
-        }
-        if (parsed.p1ConceptId && getConceptById(parsed.p1ConceptId)) {
-          setP1ConceptId(parsed.p1ConceptId);
-        }
-        if (parsed.p2ConceptId && getConceptById(parsed.p2ConceptId)) {
-          setP2ConceptId(parsed.p2ConceptId);
+        if (!initialConceptPair && !loadedFromQuery) {
+          if (parsed.p1ConceptId && getConceptById(parsed.p1ConceptId)) {
+            setP1ConceptId(parsed.p1ConceptId);
+          }
+          if (parsed.p2ConceptId && getConceptById(parsed.p2ConceptId)) {
+            setP2ConceptId(parsed.p2ConceptId);
+          }
         }
         if (
           typeof parsed.activeThinkingIdx === "number" &&
@@ -181,9 +224,10 @@ export function CodexView({ mode }: CodexViewProps) {
     } catch {
       // Ignora erro de storage
     }
-  }, []);
+  }, [mode, initialModelPair, initialConceptPair]);
 
   useEffect(() => {
+    if (initialModelPair || initialConceptPair) return;
     try {
       window.localStorage.setItem(
         ARENA_STORAGE_KEY,
@@ -198,7 +242,15 @@ export function CodexView({ mode }: CodexViewProps) {
     } catch {
       // Ignora erro de storage
     }
-  }, [p1ModelId, p2ModelId, p1ConceptId, p2ConceptId, activeThinkingIdx]);
+  }, [
+    p1ModelId,
+    p2ModelId,
+    p1ConceptId,
+    p2ConceptId,
+    activeThinkingIdx,
+    initialModelPair,
+    initialConceptPair,
+  ]);
 
   useEffect(() => {
     if (!openModelPicker && !openConceptPicker) return;
@@ -273,6 +325,87 @@ export function CodexView({ mode }: CodexViewProps) {
     return { p1Wins, p2Wins };
   }, [c1, c2]);
 
+  const currentP1 = mode === "models" ? m1.id : c1.id;
+  const currentP2 = mode === "models" ? m2.id : c2.id;
+  const matchedCuratedDuel = useMemo(
+    () => findCuratedDuelByPair(mode, currentP1, currentP2),
+    [mode, currentP1, currentP2]
+  );
+
+  const sharePath = matchedCuratedDuel
+    ? `/duelo/${matchedCuratedDuel.slug}`
+    : `${mode === "models" ? "/" : "/conceitos"}?p1=${currentP1}&p2=${currentP2}`;
+
+  const showAnalysisLink =
+    Boolean(matchedCuratedDuel) &&
+    pathname !== `/duelo/${matchedCuratedDuel?.slug}`;
+
+  const handleShareDuel = async () => {
+    playTapSfx();
+    const absoluteUrl = `${window.location.origin}${sharePath}`;
+    const title =
+      mode === "models"
+        ? `${m1.shortName} vs ${m2.shortName} — Camis AI Arena VS`
+        : `${c1.shortName} vs ${c2.shortName} — Camis AI Arena VS`;
+
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url: absoluteUrl });
+        return;
+      } catch {
+        // Fallback para copiar no clipboard se o usuário cancelar ou não suportar
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2200);
+    } catch {
+      setCopiedShare(false);
+    }
+  };
+
+  const renderShareBar = () => (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
+      <span className="font-bold text-slate-600 dark:text-slate-300">
+        ⚔️{" "}
+        {mode === "models"
+          ? `${m1.shortName} vs ${m2.shortName}`
+          : `${c1.shortName} vs ${c2.shortName}`}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        {showAnalysisLink && matchedCuratedDuel && (
+          <Link
+            href={`/duelo/${matchedCuratedDuel.slug}`}
+            onClick={() => playTapSfx()}
+            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#0082B8] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <span>📄 Ver análise completa</span>
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={handleShareDuel}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#00A1E0]/15 px-3 py-1 text-[11px] font-extrabold text-[#0082B8] transition-all hover:bg-[#00A1E0]/25 active:scale-95 dark:bg-[#00A1E0]/20 dark:text-sky-300"
+        >
+          {copiedShare ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Link copiado!</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Compartilhar Duelo</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+
   // =========================================================================
   // MODO 1: MODELOS VS
   // =========================================================================
@@ -300,6 +433,8 @@ export function CodexView({ mode }: CodexViewProps) {
             </button>
           ))}
         </div>
+
+        {renderShareBar()}
 
         {/* PALCO CENTRAL P1 VS P2 */}
         <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#F0FAFE] via-white to-amber-50/50 p-4 text-slate-900 shadow-sm sm:p-6 dark:border-slate-800 dark:from-[#0F172A] dark:via-[#07263B] dark:to-[#0F172A] dark:text-white dark:shadow-xl">
@@ -870,6 +1005,8 @@ export function CodexView({ mode }: CodexViewProps) {
           </button>
         ))}
       </div>
+
+      {renderShareBar()}
 
       {/* PALCO CENTRAL CONCEITO P1 VS P2 (Identidade Roxo #6129E0 vs Azul #00A1E0) */}
       <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-50/70 via-white to-[#F0FAFE] p-4 text-slate-900 shadow-sm sm:p-6 dark:border-purple-900/50 dark:from-[#17112B] dark:via-[#0F172A] dark:to-[#07263B] dark:text-white dark:shadow-xl">

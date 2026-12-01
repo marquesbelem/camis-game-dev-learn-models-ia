@@ -1,48 +1,72 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Cpu, FlaskConical, HeartHandshake, Swords } from "lucide-react";
+import { getDuelBySlug } from "@/data/seoData";
+import { playTapSfx } from "@/utils/soundEffects";
 
 export type AppTab = "models" | "concepts" | "simulator" | "community";
 
-interface BottomNavProps {
-  activeTab: AppTab;
-  onChangeTab: (tab: AppTab) => void;
-}
-
 const NAV_ITEMS: Array<{
   id: AppTab;
+  href: string;
   label: string;
   mobileLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
     id: "models",
+    href: "/",
     label: "Modelos VS",
     mobileLabel: "Modelos",
     icon: Swords,
   },
   {
     id: "concepts",
+    href: "/conceitos",
     label: "Conceitos VS",
     mobileLabel: "Conceitos",
     icon: Cpu,
   },
   {
     id: "simulator",
+    href: "/simulador",
     label: "Simulador",
     mobileLabel: "Simulador",
     icon: FlaskConical,
   },
   {
     id: "community",
+    href: "/apoie",
     label: "Apoie & Livro",
     mobileLabel: "Apoie",
     icon: HeartHandshake,
   },
 ];
 
-export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
+export function BottomNav() {
+  const pathname = usePathname();
+  const duelSlug = pathname.startsWith("/duelo/")
+    ? pathname.slice("/duelo/".length).split("/")[0]
+    : null;
+  const activeDuelKind = duelSlug ? getDuelBySlug(duelSlug)?.kind : undefined;
+
+  const isItemActive = (item: (typeof NAV_ITEMS)[number]) => {
+    if (item.href === "/") {
+      return pathname === "/" || activeDuelKind === "models";
+    }
+    if (item.href === "/conceitos") {
+      return (
+        pathname === "/conceitos" ||
+        pathname.startsWith("/conceitos/") ||
+        activeDuelKind === "concepts"
+      );
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
+
   return (
     <>
       {/* Navegação Desktop (Pills horizontais) */}
@@ -52,12 +76,13 @@ export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+          const isActive = isItemActive(item);
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => onChangeTab(item.id)}
+              href={item.href}
+              onClick={() => playTapSfx()}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all active:scale-95 ${
                 isActive
                   ? "bg-blue-600 text-white shadow-md shadow-blue-600/25 dark:bg-sky-500 dark:text-slate-950"
@@ -66,7 +91,7 @@ export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
             >
               <Icon className="h-4 w-4" />
               <span>{item.label}</span>
-            </button>
+            </Link>
           );
         })}
       </nav>
@@ -78,12 +103,13 @@ export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+          const isActive = isItemActive(item);
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => onChangeTab(item.id)}
+              href={item.href}
+              onClick={() => playTapSfx()}
+              aria-current={isActive ? "page" : undefined}
               className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-bold transition-all active:scale-95 ${
                 isActive
                   ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
@@ -92,7 +118,7 @@ export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
             >
               <Icon className="h-4 w-4" />
               <span>{item.mobileLabel}</span>
-            </button>
+            </Link>
           );
         })}
       </nav>
