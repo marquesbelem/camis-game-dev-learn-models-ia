@@ -30,6 +30,13 @@ export interface ModelMetricProfile {
   janelaContexto: number; // 1 a 5
 }
 
+export type ThinkingLevel = "Low" | "Medium" | "High" | "Extra";
+
+export type ThinkingMetricOverrides = Pick<
+  ModelMetricProfile,
+  "velocidade" | "raciocinio" | "economiaCusto"
+>;
+
 export interface AIModelSpec {
   id: ModelId;
   name: string;
@@ -37,6 +44,8 @@ export interface AIModelSpec {
   family: ModelFamily;
   environment: ModelEnvironment;
   thinkingLevels?: string;
+  supportedThinkingLevels?: ThinkingLevel[];
+  thinkingProfiles?: Partial<Record<ThinkingLevel, ThinkingMetricOverrides>>;
   tierLabel: string;
   tagline: string;
   superpower: string;

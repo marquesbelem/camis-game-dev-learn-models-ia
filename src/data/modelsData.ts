@@ -1,6 +1,25 @@
-import { AIModelSpec } from "@/types/game";
+import {
+  AIModelSpec,
+  ModelMetricProfile,
+  ThinkingLevel,
+  ThinkingMetricOverrides,
+} from "@/types/game";
 
-export const ANTIGRAVITY_SPECIAL_INFO = {
+export interface AntigravityThinkingLevelInfo {
+  level: ThinkingLevel;
+  speed: number;
+  depth: number;
+  quota: number;
+  usage: string;
+}
+
+export const ANTIGRAVITY_SPECIAL_INFO: {
+  thinkingLevels: readonly AntigravityThinkingLevelInfo[];
+  nanoBanana: {
+    name: string;
+    description: string;
+  };
+} = {
   thinkingLevels: [
     {
       level: "Low",
@@ -36,7 +55,7 @@ export const ANTIGRAVITY_SPECIAL_INFO = {
     description:
       "Motor visual automático do Antigravity para criar mockups de UI, imagens e diagramas.",
   },
-} as const;
+};
 
 export const AI_MODELS: AIModelSpec[] = [
   {
@@ -83,6 +102,13 @@ export const AI_MODELS: AIModelSpec[] = [
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High • Extra",
+    supportedThinkingLevels: ["Low", "Medium", "High", "Extra"],
+    thinkingProfiles: {
+      Low: { velocidade: 5, raciocinio: 3.5, economiaCusto: 4 },
+      Medium: { velocidade: 4, raciocinio: 4, economiaCusto: 3 },
+      High: { velocidade: 3, raciocinio: 4.5, economiaCusto: 2 },
+      Extra: { velocidade: 2, raciocinio: 5, economiaCusto: 1 },
+    },
     tierLabel: "Antigravity Fronteira • Pro/Ultra",
     tagline:
       "Padrão no topo do seletor do Antigravity, unindo agilidade interativa e raciocínio profundo.",
@@ -107,7 +133,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Construir fluxo full-stack em Medium e subir para Extra ao investigar bug difícil.",
     metrics: {
       velocidade: 4,
-      raciocinio: 5,
+      raciocinio: 4,
       economiaCusto: 3,
       multimodalidade: 5,
       janelaContexto: 4,
@@ -120,6 +146,12 @@ export const AI_MODELS: AIModelSpec[] = [
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High",
+    supportedThinkingLevels: ["Low", "Medium", "High"],
+    thinkingProfiles: {
+      Low: { velocidade: 4, raciocinio: 4, economiaCusto: 3 },
+      Medium: { velocidade: 3, raciocinio: 4.5, economiaCusto: 2 },
+      High: { velocidade: 2, raciocinio: 5, economiaCusto: 1 },
+    },
     tierLabel: "Antigravity Arquitetura Longa",
     tagline:
       "Especialista em planejamento arquitetural de longo horizonte e refatorações massivas.",
@@ -144,7 +176,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Planejar migração crítica de banco em produção e delegar execução ao Hydrogen.",
     metrics: {
       velocidade: 3,
-      raciocinio: 5,
+      raciocinio: 4.5,
       economiaCusto: 2,
       multimodalidade: 5,
       janelaContexto: 5,
@@ -157,6 +189,12 @@ export const AI_MODELS: AIModelSpec[] = [
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High",
+    supportedThinkingLevels: ["Low", "Medium", "High"],
+    thinkingProfiles: {
+      Low: { velocidade: 4, raciocinio: 4, economiaCusto: 3 },
+      Medium: { velocidade: 3, raciocinio: 4.5, economiaCusto: 2 },
+      High: { velocidade: 2, raciocinio: 5, economiaCusto: 1 },
+    },
     tierLabel: "Antigravity Engenharia Pesada",
     tagline:
       "Focado em engenharia pesada, fluxos corporativos densos e cibersegurança.",
@@ -181,7 +219,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Auditar autenticação OAuth, multi-tenant e filas assíncronas de pagamento.",
     metrics: {
       velocidade: 3,
-      raciocinio: 5,
+      raciocinio: 4.5,
       economiaCusto: 2,
       multimodalidade: 5,
       janelaContexto: 5,
@@ -194,6 +232,13 @@ export const AI_MODELS: AIModelSpec[] = [
     family: "gemini",
     environment: "antigravity",
     thinkingLevels: "Low • Medium • High • Extra",
+    supportedThinkingLevels: ["Low", "Medium", "High", "Extra"],
+    thinkingProfiles: {
+      Low: { velocidade: 5, raciocinio: 3, economiaCusto: 5 },
+      Medium: { velocidade: 5, raciocinio: 3.5, economiaCusto: 5 },
+      High: { velocidade: 4, raciocinio: 4, economiaCusto: 4 },
+      Extra: { velocidade: 3.5, raciocinio: 4.5, economiaCusto: 3 },
+    },
     tierLabel: "Antigravity Veloz • Todos os Planos",
     tagline:
       "Motor rápido em todos os planos do Antigravity (inclusive Free) e Executor padrão.",
@@ -218,7 +263,7 @@ export const AI_MODELS: AIModelSpec[] = [
       "Gerar 5 testes unitários, atualizar README e rodar build em segundos.",
     metrics: {
       velocidade: 5,
-      raciocinio: 4,
+      raciocinio: 3.5,
       economiaCusto: 5,
       multimodalidade: 5,
       janelaContexto: 5,
@@ -442,4 +487,58 @@ export const AI_MODELS: AIModelSpec[] = [
 
 export function getModelById(id: string): AIModelSpec | undefined {
   return AI_MODELS.find((m) => m.id === id);
+}
+
+export interface ResolvedModelThinking {
+  metrics: ModelMetricProfile;
+  isAdjustable: boolean;
+  effectiveLevel: ThinkingLevel | null;
+  isCapped: boolean;
+  deltas: ThinkingMetricOverrides;
+}
+
+export function resolveModelWithThinking(
+  model: AIModelSpec,
+  selectedLevel: ThinkingLevel
+): ResolvedModelThinking {
+  if (!model.supportedThinkingLevels?.length || !model.thinkingProfiles) {
+    return {
+      metrics: model.metrics,
+      isAdjustable: false,
+      effectiveLevel: null,
+      isCapped: false,
+      deltas: {
+        velocidade: 0,
+        raciocinio: 0,
+        economiaCusto: 0,
+      },
+    };
+  }
+
+  const supportsSelected = model.supportedThinkingLevels.includes(selectedLevel);
+  const effectiveLevel = supportsSelected
+    ? selectedLevel
+    : model.supportedThinkingLevels[model.supportedThinkingLevels.length - 1];
+  const isCapped = !supportsSelected;
+
+  const override = model.thinkingProfiles[effectiveLevel];
+  const metrics: ModelMetricProfile = override
+    ? { ...model.metrics, ...override }
+    : model.metrics;
+
+  const baseline = model.thinkingProfiles.Medium ?? model.metrics;
+
+  return {
+    metrics,
+    isAdjustable: true,
+    effectiveLevel,
+    isCapped,
+    deltas: {
+      velocidade: Number((metrics.velocidade - baseline.velocidade).toFixed(1)),
+      raciocinio: Number((metrics.raciocinio - baseline.raciocinio).toFixed(1)),
+      economiaCusto: Number(
+        (metrics.economiaCusto - baseline.economiaCusto).toFixed(1)
+      ),
+    },
+  };
 }

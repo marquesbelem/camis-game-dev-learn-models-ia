@@ -7,6 +7,7 @@ import {
   AI_MODELS,
   ANTIGRAVITY_SPECIAL_INFO,
   getModelById,
+  resolveModelWithThinking,
 } from "@/data/modelsData";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
 import {
@@ -15,6 +16,7 @@ import {
   ModelFamily,
   ModelId,
   ModelMetricProfile,
+  ThinkingLevel,
 } from "@/types/game";
 import {
   ConceptAvatar,
@@ -154,6 +156,7 @@ export function CodexView({ mode }: CodexViewProps) {
           p2ModelId?: ModelId;
           p1ConceptId?: ConceptId;
           p2ConceptId?: ConceptId;
+          activeThinkingIdx?: number;
         };
         if (parsed.p1ModelId && getModelById(parsed.p1ModelId)) {
           setP1ModelId(parsed.p1ModelId);
@@ -167,6 +170,13 @@ export function CodexView({ mode }: CodexViewProps) {
         if (parsed.p2ConceptId && getConceptById(parsed.p2ConceptId)) {
           setP2ConceptId(parsed.p2ConceptId);
         }
+        if (
+          typeof parsed.activeThinkingIdx === "number" &&
+          parsed.activeThinkingIdx >= 0 &&
+          parsed.activeThinkingIdx < ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.length
+        ) {
+          setActiveThinkingIdx(parsed.activeThinkingIdx);
+        }
       }
     } catch {
       // Ignora erro de storage
@@ -177,12 +187,18 @@ export function CodexView({ mode }: CodexViewProps) {
     try {
       window.localStorage.setItem(
         ARENA_STORAGE_KEY,
-        JSON.stringify({ p1ModelId, p2ModelId, p1ConceptId, p2ConceptId })
+        JSON.stringify({
+          p1ModelId,
+          p2ModelId,
+          p1ConceptId,
+          p2ConceptId,
+          activeThinkingIdx,
+        })
       );
     } catch {
       // Ignora erro de storage
     }
-  }, [p1ModelId, p2ModelId, p1ConceptId, p2ConceptId]);
+  }, [p1ModelId, p2ModelId, p1ConceptId, p2ConceptId, activeThinkingIdx]);
 
   useEffect(() => {
     if (!openModelPicker && !openConceptPicker) return;
@@ -202,6 +218,31 @@ export function CodexView({ mode }: CodexViewProps) {
   const c1 = getConceptById(p1ConceptId) ?? AI_CONCEPTS[2];
   const c2 = getConceptById(p2ConceptId) ?? AI_CONCEPTS[3];
 
+  const m1CanAdjust = Boolean(m1.supportedThinkingLevels?.length);
+  const m2CanAdjust = Boolean(m2.supportedThinkingLevels?.length);
+  const hasAdjustableModel = m1CanAdjust || m2CanAdjust;
+  const anySupportsExtra = Boolean(
+    m1.supportedThinkingLevels?.includes("Extra") ||
+      m2.supportedThinkingLevels?.includes("Extra")
+  );
+  const isExtraLockedForPair = hasAdjustableModel && !anySupportsExtra;
+  const effectiveThinkingIdx =
+    isExtraLockedForPair && activeThinkingIdx === 3 ? 2 : activeThinkingIdx;
+
+  const thinkingSample =
+    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[effectiveThinkingIdx] ??
+    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[1];
+  const selectedThinkingLevel: ThinkingLevel = thinkingSample.level;
+
+  const m1Resolved = useMemo(
+    () => resolveModelWithThinking(m1, selectedThinkingLevel),
+    [m1, selectedThinkingLevel]
+  );
+  const m2Resolved = useMemo(
+    () => resolveModelWithThinking(m2, selectedThinkingLevel),
+    [m2, selectedThinkingLevel]
+  );
+
   const filteredRoster = useMemo(() => {
     if (rosterFilter === "all") return AI_MODELS;
     if (rosterFilter === "antigravity") {
@@ -216,11 +257,11 @@ export function CodexView({ mode }: CodexViewProps) {
     let p1Wins = 0;
     let p2Wins = 0;
     for (const row of MODEL_STAT_ROWS) {
-      if (m1.metrics[row.key] > m2.metrics[row.key]) p1Wins++;
-      else if (m2.metrics[row.key] > m1.metrics[row.key]) p2Wins++;
+      if (m1Resolved.metrics[row.key] > m2Resolved.metrics[row.key]) p1Wins++;
+      else if (m2Resolved.metrics[row.key] > m1Resolved.metrics[row.key]) p2Wins++;
     }
     return { p1Wins, p2Wins };
-  }, [m1, m2]);
+  }, [m1Resolved, m2Resolved]);
 
   const conceptWins = useMemo(() => {
     let p1Wins = 0;
@@ -231,10 +272,6 @@ export function CodexView({ mode }: CodexViewProps) {
     }
     return { p1Wins, p2Wins };
   }, [c1, c2]);
-
-  const thinkingSample =
-    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[activeThinkingIdx] ??
-    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[1];
 
   // =========================================================================
   // MODO 1: MODELOS VS
@@ -280,6 +317,20 @@ export function CodexView({ mode }: CodexViewProps) {
                 <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
                   {m1.costLabel}
                 </span>
+                {m1Resolved.isAdjustable ? (
+                  <span className="rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
+                    🎛️ {m1Resolved.effectiveLevel}
+                    {m1Resolved.isCapped ? " (máx)" : ""}
+                  </span>
+                ) : m1.thinkingLevels ? (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    🧠 {m1.thinkingLevels}
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    ⚡ Sem seletor
+                  </span>
+                )}
               </div>
 
               <button
@@ -339,6 +390,20 @@ export function CodexView({ mode }: CodexViewProps) {
                 <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
                   {m2.costLabel}
                 </span>
+                {m2Resolved.isAdjustable ? (
+                  <span className="rounded-full bg-[#FFA300]/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-[#FFA300]/20 dark:text-amber-300">
+                    🎛️ {m2Resolved.effectiveLevel}
+                    {m2Resolved.isCapped ? " (máx)" : ""}
+                  </span>
+                ) : m2.thinkingLevels ? (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    🧠 {m2.thinkingLevels}
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    ⚡ Sem seletor
+                  </span>
+                )}
               </div>
 
               <button
@@ -507,8 +572,20 @@ export function CodexView({ mode }: CodexViewProps) {
             </div>
 
             {MODEL_STAT_ROWS.map((row) => {
-              const v1 = m1.metrics[row.key];
-              const v2 = m2.metrics[row.key];
+              const v1 = m1Resolved.metrics[row.key];
+              const v2 = m2Resolved.metrics[row.key];
+              const d1 =
+                row.key === "velocidade" ||
+                row.key === "raciocinio" ||
+                row.key === "economiaCusto"
+                  ? m1Resolved.deltas[row.key]
+                  : 0;
+              const d2 =
+                row.key === "velocidade" ||
+                row.key === "raciocinio" ||
+                row.key === "economiaCusto"
+                  ? m2Resolved.deltas[row.key]
+                  : 0;
               const w1 = v1 > v2;
               const w2 = v2 > v1;
 
@@ -523,6 +600,17 @@ export function CodexView({ mode }: CodexViewProps) {
                     >
                       {w1 && <Crown className="h-3 w-3 text-[#FFA300]" />}
                       {v1}/5
+                      {d1 !== 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                            d1 > 0
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                              : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                          }`}
+                        >
+                          {d1 > 0 ? `+${d1}` : d1}
+                        </span>
+                      )}
                     </span>
                     <span className="text-[11px] text-slate-800 dark:text-slate-200">
                       {row.label}
@@ -533,6 +621,17 @@ export function CodexView({ mode }: CodexViewProps) {
                         : "text-slate-500 dark:text-slate-400"
                         }`}
                     >
+                      {d2 !== 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                            d2 > 0
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                              : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                          }`}
+                        >
+                          {d2 > 0 ? `+${d2}` : d2}
+                        </span>
+                      )}
                       {v2}/5
                       {w2 && <Crown className="h-3 w-3 text-[#FFA300]" />}
                     </span>
@@ -555,6 +654,139 @@ export function CodexView({ mode }: CodexViewProps) {
                 </div>
               );
             })}
+          </div>
+
+          {/* Medidor Interativo de Esforço do Antigravity (Vinculado aos Lutadores) */}
+          <div className="mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-950/65">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                🎛️ Medidor de Esforço (Antigravity Thinking):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.map((lvl, idx) => {
+                  const isLockedExtra =
+                    lvl.level === "Extra" && isExtraLockedForPair;
+                  const isActive = effectiveThinkingIdx === idx;
+                  return (
+                    <button
+                      key={lvl.level}
+                      type="button"
+                      disabled={isLockedExtra}
+                      title={
+                        isLockedExtra
+                          ? "Exclusivo para Gemini 4 Neon e 4 Hydrogen"
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (isLockedExtra) return;
+                        playTapSfx();
+                        setActiveThinkingIdx(idx);
+                      }}
+                      className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${
+                        isLockedExtra
+                          ? "cursor-not-allowed bg-slate-100 text-slate-400 opacity-50 dark:bg-slate-800/70 dark:text-slate-500"
+                          : isActive
+                            ? "bg-[#00A1E0] text-white shadow-sm"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      {isLockedExtra ? `🔒 ${lvl.level}` : lvl.level}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Faixa de vínculo com os lutadores atuais */}
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 px-3 py-2 text-[11px] dark:bg-slate-900/80">
+              {hasAdjustableModel ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                        m1Resolved.isAdjustable
+                          ? "bg-[#00A1E0]/15 text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300"
+                          : "bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      🟦 {m1.shortName}:{" "}
+                      {m1Resolved.isAdjustable
+                        ? m1Resolved.isCapped
+                          ? `Travado em ${m1Resolved.effectiveLevel} (máx)`
+                          : `Ativo: ${m1Resolved.effectiveLevel}`
+                        : m1.thinkingLevels ?? "Fixo"}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                        m2Resolved.isAdjustable
+                          ? "bg-[#FFA300]/20 text-amber-800 dark:bg-[#FFA300]/20 dark:text-amber-300"
+                          : "bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      🟧 {m2.shortName}:{" "}
+                      {m2Resolved.isAdjustable
+                        ? m2Resolved.isCapped
+                          ? `Travado em ${m2Resolved.effectiveLevel} (máx)`
+                          : `Ativo: ${m2Resolved.effectiveLevel}`
+                        : m2.thinkingLevels ?? "Fixo"}
+                    </span>
+                  </div>
+                  {isExtraLockedForPair && (
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      Carbon/Argon vão até High (sem Extra).
+                    </span>
+                  )}
+                </>
+              ) : (
+                <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    {m1.shortName} e {m2.shortName} têm métricas fixas e não usam este seletor.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTapSfx();
+                      setP2ModelId("gemini-4-neon");
+                    }}
+                    className="rounded-full bg-[#00A1E0] px-3 py-1 text-[11px] font-extrabold text-white transition-all hover:bg-[#0082B8] active:scale-95"
+                  >
+                    🚀 Testar com 4 Neon
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
+                <span className="font-bold text-slate-500">⚡ Velocidade:</span>{" "}
+                <strong className="text-[#00A1E0]">
+                  {"▮".repeat(thinkingSample.speed)}
+                  {"▯".repeat(5 - thinkingSample.speed)}
+                </strong>
+              </div>
+              <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
+                <span className="font-bold text-slate-500">🧠 Profundidade:</span>{" "}
+                <strong className="text-[#6129E0] dark:text-purple-400">
+                  {"▮".repeat(thinkingSample.depth)}
+                  {"▯".repeat(5 - thinkingSample.depth)}
+                </strong>
+              </div>
+              <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
+                <span className="font-bold text-slate-500">💎 Uso de Cota:</span>{" "}
+                <strong className="text-[#FFA300]">
+                  {"▮".repeat(thinkingSample.quota)}
+                  {"▯".repeat(5 - thinkingSample.quota)}
+                </strong>
+              </div>
+            </div>
+
+            <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
+              <strong>{thinkingSample.level}:</strong> {thinkingSample.usage} •{" "}
+              <span className="text-[#0082B8] dark:text-sky-300">
+                🎨 {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.name}:
+              </span>{" "}
+              {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.description}
+            </p>
           </div>
 
           {/* Tags Ultra-Objetivas (Use vs Evite) */}
@@ -607,65 +839,6 @@ export function CodexView({ mode }: CodexViewProps) {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Medidor Interativo de Esforço do Antigravity */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-              🎛️ Medidor de Esforço (Antigravity Thinking):
-            </span>
-            <div className="flex gap-1.5">
-              {ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.map((lvl, idx) => (
-                <button
-                  key={lvl.level}
-                  type="button"
-                  onClick={() => {
-                    playTapSfx();
-                    setActiveThinkingIdx(idx);
-                  }}
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${activeThinkingIdx === idx
-                    ? "bg-[#00A1E0] text-white"
-                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                    }`}
-                >
-                  {lvl.level}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
-              <span className="font-bold text-slate-500">⚡ Velocidade:</span>{" "}
-              <strong className="text-[#00A1E0]">
-                {"▮".repeat(thinkingSample.speed)}
-                {"▯".repeat(5 - thinkingSample.speed)}
-              </strong>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
-              <span className="font-bold text-slate-500">🧠 Profundidade:</span>{" "}
-              <strong className="text-[#6129E0] dark:text-purple-400">
-                {"▮".repeat(thinkingSample.depth)}
-                {"▯".repeat(5 - thinkingSample.depth)}
-              </strong>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
-              <span className="font-bold text-slate-500">💎 Uso de Cota:</span>{" "}
-              <strong className="text-[#FFA300]">
-                {"▮".repeat(thinkingSample.quota)}
-                {"▯".repeat(5 - thinkingSample.quota)}
-              </strong>
-            </div>
-          </div>
-
-          <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
-            <strong>{thinkingSample.level}:</strong> {thinkingSample.usage} •{" "}
-            <span className="text-[#0082B8] dark:text-sky-300">
-              🎨 {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.name}:
-            </span>{" "}
-            {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.description}
-          </p>
         </div>
       </section>
     );
