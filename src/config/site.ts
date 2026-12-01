@@ -1,9 +1,5 @@
 function resolveSiteUrl(): string {
-  const raw =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://camis-game-dev-learn-models-ia.vercel.app");
+  const raw = "https://ai-arena-vs.vercel.app";
 
   return raw.replace(/\/+$/, "");
 }

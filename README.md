@@ -1,6 +1,6 @@
 # Camis AI Arena VS — Domine Modelos de IA (Claude vs. Gemini & Antigravity)
 
-Uma aplicação web **mobile-first**, gratuita e gamificada para desenvolvedores(as) aprenderem de forma intuitiva, visual e dinâmica **para qual finalidade usar cada modelo de IA (Claude vs. Gemini)** no desenvolvimento de software, além de dominar os conceitos essenciais da Engenharia de IA moderna.
+Uma aplicação web **mobile-first**, gratuita e gamificada para desenvolvedores(as) aprenderem de forma intuitiva, visual e dinâmica **para qual finalidade usar cada modelo de IA (Claude vs. Gemini & Google Antigravity)** no desenvolvimento de software, além de dominar os conceitos essenciais da Engenharia de IA moderna.
 
 > Inspirado na didática interativa de **Learn Git Branching**, **Flexbox Froggy** e **Lightbot**, seguindo a identidade visual oficial da **Camis GameDev**.
 
@@ -14,10 +14,10 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
 | Família | Tier Econômico / Escala | Tier Equilibrado (Dia a Dia) | Tier Profundo / Arquitetura |
 | :--- | :--- | :--- | :--- |
 | **Claude (Anthropic)** | **Haiku** — Triagem rápida, classificação de logs, extração JSON e subagentes leves. | **Sonnet 5.5** — O padrão diário para código limpo, features, debugging e Executor no Antigravity. | **Opus 5.5** — Raciocínio profundo, refatoração de legado crítico e Planejador no Antigravity. |
-| **Gemini (API / Série 3)** | **Flash-Lite** — Throughput máximo e menor custo por token em alto volume. | **Flash (3.8 / 3.7 / 3.6)** — Motor ágil, ótimo custo-benefício e **multimodalidade nativa** (vídeo, áudio, prints + código). | **Pro (3.1 Pro)** — Flagship para raciocínio complexo, algoritmos densos e **janela massiva (1M+ tokens)**. |
+| **Gemini (API / Série 3)** | **Flash-Lite** — Throughput máximo e menor custo por token em alto volume. | **Flash (3.8 / 3.7)** — Motor ágil, ótimo custo-benefício e **multimodalidade nativa** (vídeo, áudio, prints + código). | **Pro (3.1 Pro)** — Flagship para raciocínio complexo, algoritmos densos e **janela massiva (1M+ tokens)**. |
 | **Gemini 4 (Google Antigravity)** | **Gemini 4 Hydrogen** — Velocidade cotidiana, todos os planos (inclusive Free) e Executor padrão. | **Gemini 4 Neon** & **Orchestrator** — Sweet spot de fronteira (até 512K, nível `Extra`) e modo dupla Planejador + Executor. | **Gemini 4 Carbon** & **Argon** — Arquitetura de longo horizonte, engenharia pesada e cibersegurança. |
 
-> Inclui também explicação dos níveis de esforço (`Low`, `Medium`, `High`, `Extra` / `xhigh`) e do **Nano Banana 2** (geração de mockups de UI e diagramas no Antigravity).
+> O **Medidor de Esforço (`Antigravity Thinking`: `Low`, `Medium`, `High`, `Extra`)** é vinculado em tempo real aos modelos Gemini 4 na Arena — recalculando **Velocidade**, **Raciocínio**, **Economia**, deltas e coroas de vitória (com trava automática em `High` para `4 Carbon` e `4 Argon`), além de explicar o **Nano Banana 2** (geração automática de mockups de UI e diagramas no Antigravity).
 
 ### 2. Conceitos Essenciais de Engenharia de IA
 - **Machine Learning (ML):** Previsão baseada em dados históricos/tabulares e quando ele é melhor e mais barato que um LLM.
@@ -30,20 +30,37 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
 
 ## 🕹️ Recursos da Plataforma
 
-- **Arena `Modelos VS` (1v1 Interativo):**
+- **Arena `Modelos VS` (`/`):**
   - Duelos clássicos em 1 toque (*Sonnet 5.5 vs 3.8 Flash*, *4 Hydrogen vs 4 Neon*, *Opus 5.5 vs 4 Carbon*, *Orchestrator vs Opus*, *Haiku vs Flash-Lite*).
-  - Seletor `Trocar ▾` integrado direto nos cards `P1` e `P2`, placar frente a frente em 5 atributos com `👑`, tags objetivas de uso e **Medidor de Esforço do Antigravity** (`Low` → `Extra`).
-- **Arena `Conceitos VS` (1v1 Interativo):**
-  - Compare frente a frente **Machine Learning**, **PLN**, **LLMs / GenAI**, **RAG** e **Agentes de IA** com duelos prontos, barras de atributos (`Velocidade`, `Economia`, `Criação`, `Dados Privados`, `Autonomia`) e exemplos curtos.
-- **Simulador ("Qual Modelo Usar?"):** Ajuste complexidade, tamanho de contexto, formato de dados e prioridade para receber recomendações em tempo real (Claude, Gemini API/Série 3 e Google Antigravity).
-- **Preferências Salvas Localmente (`localStorage`):** Suas últimas comparações e tema Claro/Escuro ficam salvos no navegador.
-- **Tema Claro Padrão + Alternância Dark Mode:** Visual arredondado, legível e mobile-first (`360px+`).
+  - Seletor `Trocar ▾` integrado nos cards `P1` e `P2`, selos de status de Thinking nos cards, placar frente a frente em 5 atributos com `👑` e deltas ao vivo, além do **Medidor de Esforço do Antigravity** (`Low` → `Extra`) vinculado aos lutadores.
+  - Barra **`🔗 Compartilhar Duelo`** (`navigator.share` ou cópia para o clipboard com URL canônica `/duelo/[slug]` ou `?p1=&p2=`), atalho **`📄 Ver análise completa`**, catálogo completo dos 11 modelos e FAQ em acordeões nativos (`<details>`).
+- **Arena `Conceitos VS` (`/conceitos`):**
+  - Compare frente a frente **Machine Learning**, **PLN**, **LLMs / GenAI**, **RAG** e **Agentes de IA** com duelos prontos, barras de atributos (`Velocidade`, `Economia`, `Criação`, `Dados Privados`, `Autonomia`), compartilhamento de duelo, guia completo dos 5 conceitos e FAQ.
+- **18 Páginas Estáticas de Duelos (`/duelo/[slug]`):**
+  - 13 comparativos curados de Modelos + 5 de Conceitos pré-renderizados via SSG com veredito direto, Arena interativa pré-carregada, análise editorial lado a lado (*Quando escolher P1 vs P2*), breadcrumbs navegáveis, FAQ específico e card Open Graph `1200x630` exclusivo por duelo.
+- **Simulador — "Qual Modelo Usar?" (`/simulador`):**
+  - Ajuste complexidade, tamanho de contexto, multimodalidade e prioridade para receber recomendação tripla em tempo real (**Claude**, **Gemini API** e **Google Antigravity**), acompanhada de guia de critérios arquiteturais e FAQ.
+- **Apoie & Livro Recomendado (`/apoie`):**
+  - Chave Pix com cópia em 1 toque e curadoria de livro técnico de Engenharia de IA (`rel="sponsored noopener noreferrer"`).
+- **Experiência & Persistência:**
+  - Controle de efeitos sonoros no cabeçalho, Tema Claro padrão com alternância Dark Mode, visual arredondado mobile-first (`360px+`) e preferências salvas no `localStorage` (últimos duelos, nível de esforço e tema).
+
+---
+
+## 🗺️ Rotas, SEO & GEO (Buscadores de IA)
+
+A aplicação utiliza **Next.js App Router** com pré-renderização estática (SSG), dados estruturados e otimização para buscadores tradicionais e motores de resposta por IA (GEO):
+
+- **Rotas principais:** `/` (Modelos VS), `/conceitos`, `/simulador`, `/apoie` e `/duelo/[slug]` (18 rotas estáticas via `generateStaticParams`).
+- **Dados Estruturados (JSON-LD):** `Organization` e `WebApplication` globais, `ItemList` + `FAQPage` nas arenas/simulador e `BreadcrumbList` + `FAQPage` nas páginas de duelo.
+- **Open Graph Dinâmico (`next/og`):** Imagem institucional em `/opengraph-image` e cards `1200x630` personalizados por duelo em `/duelo/[slug]/opengraph-image`.
+- **Descoberta & Indexação:** `/sitemap.xml`, `/robots.txt` (liberando crawlers tradicionais e bots de IA como `GPTBot`, `ClaudeBot`, `PerplexityBot` e `Google-Extended`) e `/llms.txt` em Markdown estruturado.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **Next.js (App Router)** + **React** + **TypeScript**
+- **Next.js 16 (App Router / Turbopack)** + **React 19** + **TypeScript**
 - **Tailwind CSS v4**
 - **Framer Motion** (transições e feedback tátil)
 - **Lucide React** & **Canvas Confetti**
@@ -68,6 +85,10 @@ npm install
 
 # 3. Inicie o servidor de desenvolvimento
 npm run dev
+
+# 4. Verificação de tipos e build de produção
+npm run typecheck
+npm run build
 ```
 
 Acesse `http://localhost:3000` no navegador (ou teste no modo responsivo do DevTools para simular um smartphone).
