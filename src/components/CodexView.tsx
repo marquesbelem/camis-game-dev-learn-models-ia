@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,6 +13,7 @@ import {
 } from "@/data/modelsData";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
 import { findCuratedDuelByPair } from "@/data/seoData";
+import { localizeDuel } from "@/data/seoData.en";
 import {
   ConceptId,
   ConceptMetricProfile,
@@ -27,6 +28,14 @@ import {
   VictoryCrown,
 } from "@/components/FighterAvatar";
 import { playTapSfx } from "@/utils/soundEffects";
+import { useProgress } from "@/gamification/ProgressProvider";
+import { useI18n } from "@/i18n/I18nProvider";
+import { CODEX_STRINGS, fmt, type CodexStrings } from "@/i18n/codexStrings";
+import {
+  localizeNanoBanana,
+  localizeThinkingInfo,
+} from "@/i18n/localize";
+import { useLocalizedConcepts, useLocalizedModels } from "@/i18n/useLocalized";
 
 interface CodexViewProps {
   mode: "models" | "concepts";
@@ -38,43 +47,36 @@ const ARENA_STORAGE_KEY = "camis-ai-arena-duels-v1";
 
 const MODEL_PRESETS: Array<{
   id: string;
-  label: string;
   p1: ModelId;
   p2: ModelId;
 }> = [
     {
       id: "daily",
-      label: "⚡ Dia a Dia: Sonnet 5.5 vs 3.8 Flash",
       p1: "claude-sonnet",
       p2: "gemini-flash",
     },
     {
       id: "slides-reports",
-      label: "📊 Slides & Relatórios: Sonnet 5.5 vs 3.1 Pro",
       p1: "claude-sonnet",
       p2: "gemini-pro",
     },
     {
       id: "antigravity",
-      label: "🚀 Antigravity: 4 Hydrogen vs 4 Neon",
       p1: "gemini-4-hydrogen",
       p2: "gemini-4-neon",
     },
     {
       id: "heavy",
-      label: "🏛️ Arquitetura: Opus 5.5 vs 4 Carbon",
       p1: "claude-opus",
       p2: "gemini-4-carbon",
     },
     {
       id: "orch",
-      label: "🧠 Dupla vs Solo: Orchestrator vs Opus",
       p1: "antigravity-orchestrator",
       p2: "claude-opus",
     },
     {
       id: "scale",
-      label: "💸 Escala: Haiku vs Flash-Lite",
       p1: "claude-haiku",
       p2: "gemini-flash-lite",
     },
@@ -82,37 +84,31 @@ const MODEL_PRESETS: Array<{
 
 const CONCEPT_PRESETS: Array<{
   id: string;
-  label: string;
   p1: ConceptId;
   p2: ConceptId;
 }> = [
     {
       id: "ml-llm",
-      label: "⚡ Previsão vs Criação: ML vs LLMs",
       p1: "machine-learning",
       p2: "gen-ai-llms",
     },
     {
       id: "llm-rag",
-      label: "📚 Contexto vs Consulta: LLMs vs RAG",
       p1: "gen-ai-llms",
       p2: "rag",
     },
     {
       id: "llm-agent",
-      label: "🤖 Resposta vs Ação: LLMs vs Agentes",
       p1: "gen-ai-llms",
       p2: "ai-agents",
     },
     {
       id: "pln-rag",
-      label: "🔍 Vetores vs Pipeline: PLN vs RAG",
       p1: "pln",
       p2: "rag",
     },
     {
       id: "rag-agent",
-      label: "🧭 Consulta vs Autonomia: RAG vs Agentes",
       p1: "rag",
       p2: "ai-agents",
     },
@@ -120,24 +116,24 @@ const CONCEPT_PRESETS: Array<{
 
 const MODEL_STAT_ROWS: Array<{
   key: keyof ModelMetricProfile;
-  label: string;
+  labelKey: keyof CodexStrings;
 }> = [
-    { key: "velocidade", label: "⚡ Velocidade" },
-    { key: "raciocinio", label: "🧠 Raciocínio" },
-    { key: "economiaCusto", label: "💰 Economia" },
-    { key: "multimodalidade", label: "🎬 Multimodal" },
-    { key: "janelaContexto", label: "📦 Contexto" },
+    { key: "velocidade", labelKey: "statSpeed" },
+    { key: "raciocinio", labelKey: "statReasoning" },
+    { key: "economiaCusto", labelKey: "statEconomyCost" },
+    { key: "multimodalidade", labelKey: "statMultimodal" },
+    { key: "janelaContexto", labelKey: "statContext" },
   ];
 
 const CONCEPT_STAT_ROWS: Array<{
   key: keyof ConceptMetricProfile;
-  label: string;
+  labelKey: keyof CodexStrings;
 }> = [
-    { key: "velocidade", label: "⚡ Velocidade" },
-    { key: "economia", label: "💰 Economia" },
-    { key: "criacao", label: "✨ Criação (Código/Texto)" },
-    { key: "dadosPrivados", label: "📚 Dados Privados/Vivos" },
-    { key: "autonomia", label: "🛠️ Autonomia & Tools" },
+    { key: "velocidade", labelKey: "statSpeed" },
+    { key: "economia", labelKey: "statEconomy" },
+    { key: "criacao", labelKey: "statCreation" },
+    { key: "dadosPrivados", labelKey: "statPrivateData" },
+    { key: "autonomia", labelKey: "statAutonomy" },
   ];
 
 export function CodexView({
@@ -146,7 +142,12 @@ export function CodexView({
   initialConceptPair,
 }: CodexViewProps) {
   const pathname = usePathname();
+  const { locale } = useI18n();
+  const s = CODEX_STRINGS[locale];
+  const locModels = useLocalizedModels();
+  const locConcepts = useLocalizedConcepts();
   const [copiedShare, setCopiedShare] = useState(false);
+  const { registerDuel } = useProgress();
 
   // Estado Modelos VS
   const [p1ModelId, setP1ModelId] = useState<ModelId>(
@@ -270,11 +271,33 @@ export function CodexView({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openModelPicker, openConceptPicker]);
 
-  const m1 = getModelById(p1ModelId) ?? AI_MODELS[0];
-  const m2 = getModelById(p2ModelId) ?? AI_MODELS[1];
+  // Gamificação: XP por explorar um duelo inédito (apenas após interação)
+  const duelInteracted = useRef(false);
+  useEffect(() => {
+    const onFirstInteraction = () => {
+      duelInteracted.current = true;
+    };
+    window.addEventListener("pointerdown", onFirstInteraction, { once: true });
+    return () => window.removeEventListener("pointerdown", onFirstInteraction);
+  }, []);
 
-  const c1 = getConceptById(p1ConceptId) ?? AI_CONCEPTS[2];
-  const c2 = getConceptById(p2ConceptId) ?? AI_CONCEPTS[3];
+  const duelKey =
+    mode === "models"
+      ? `models:${[p1ModelId, p2ModelId].sort().join("|")}`
+      : `concepts:${[p1ConceptId, p2ConceptId].sort().join("|")}`;
+  useEffect(() => {
+    if (!duelInteracted.current) return;
+    registerDuel(duelKey);
+  }, [duelKey, registerDuel]);
+  const m1 =
+    locModels.find((m) => m.id === p1ModelId) ?? locModels[0];
+  const m2 =
+    locModels.find((m) => m.id === p2ModelId) ?? locModels[1];
+
+  const c1 =
+    locConcepts.find((c) => c.id === p1ConceptId) ?? locConcepts[2];
+  const c2 =
+    locConcepts.find((c) => c.id === p2ConceptId) ?? locConcepts[3];
 
   const m1CanAdjust = Boolean(m1.supportedThinkingLevels?.length);
   const m2CanAdjust = Boolean(m2.supportedThinkingLevels?.length);
@@ -287,9 +310,12 @@ export function CodexView({
   const effectiveThinkingIdx =
     isExtraLockedForPair && activeThinkingIdx === 3 ? 2 : activeThinkingIdx;
 
-  const thinkingSample =
+  const thinkingSample = localizeThinkingInfo(
     ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[effectiveThinkingIdx] ??
-    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[1];
+    ANTIGRAVITY_SPECIAL_INFO.thinkingLevels[1],
+    locale
+  );
+  const nanoBanana = localizeNanoBanana(locale);
   const selectedThinkingLevel: ThinkingLevel = thinkingSample.level;
 
   const m1Resolved = useMemo(
@@ -302,14 +328,14 @@ export function CodexView({
   );
 
   const filteredRoster = useMemo(() => {
-    if (rosterFilter === "all") return AI_MODELS;
+    if (rosterFilter === "all") return locModels;
     if (rosterFilter === "antigravity") {
-      return AI_MODELS.filter(
+      return locModels.filter(
         (m) => m.environment === "antigravity" || m.environment === "both"
       );
     }
-    return AI_MODELS.filter((m) => m.family === rosterFilter);
-  }, [rosterFilter]);
+    return locModels.filter((m) => m.family === rosterFilter);
+  }, [rosterFilter, locModels]);
 
   const modelWins = useMemo(() => {
     let p1Wins = 0;
@@ -333,10 +359,10 @@ export function CodexView({
 
   const currentP1 = mode === "models" ? m1.id : c1.id;
   const currentP2 = mode === "models" ? m2.id : c2.id;
-  const matchedCuratedDuel = useMemo(
-    () => findCuratedDuelByPair(mode, currentP1, currentP2),
-    [mode, currentP1, currentP2]
-  );
+  const matchedCuratedDuel = useMemo(() => {
+    const duel = findCuratedDuelByPair(mode, currentP1, currentP2);
+    return duel ? localizeDuel(duel, locale) : duel;
+  }, [mode, currentP1, currentP2, locale]);
 
   const sharePath = matchedCuratedDuel
     ? `/duelo/${matchedCuratedDuel.slug}`
@@ -351,8 +377,8 @@ export function CodexView({
     const absoluteUrl = `${window.location.origin}${sharePath}`;
     const title =
       mode === "models"
-        ? `${m1.shortName} vs ${m2.shortName} — AI Arena VS`
-        : `${c1.shortName} vs ${c2.shortName} — AI Arena VS`;
+        ? `${m1.shortName} vs ${m2.shortName} — ${s.shareTitleSuffix}`
+        : `${c1.shortName} vs ${c2.shortName} — ${s.shareTitleSuffix}`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
@@ -387,7 +413,7 @@ export function CodexView({
             onClick={() => playTapSfx()}
             className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#0082B8] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <span>📄 Ver análise completa</span>
+            <span>{s.viewFullAnalysis}</span>
             <ExternalLink className="h-3 w-3" />
           </Link>
         )}
@@ -399,12 +425,12 @@ export function CodexView({
           {copiedShare ? (
             <>
               <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Link copiado!</span>
+              <span>{s.linkCopied}</span>
             </>
           ) : (
             <>
               <Share2 className="h-3.5 w-3.5" />
-              <span>Compartilhar Duelo</span>
+              <span>{s.shareDuel}</span>
             </>
           )}
         </button>
@@ -429,7 +455,7 @@ export function CodexView({
       <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-3.5 text-xs shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900/75">
         <p className="leading-relaxed text-slate-700 dark:text-slate-200">
           <strong className="font-extrabold text-[#0082B8] dark:text-sky-300">
-            ⚡ Veredito Rápido:
+            {s.quickVerdict}
           </strong>{" "}
           {matchedCuratedDuel.verdictSummary}
         </p>
@@ -493,7 +519,7 @@ export function CodexView({
                     : "border-slate-200 bg-white text-slate-700 hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                   }`}
               >
-                {preset.label}
+                {s.modelPresets[preset.id]}
               </button>
             );
           })}
@@ -521,7 +547,7 @@ export function CodexView({
                 {m1Resolved.isAdjustable ? (
                   <span className="rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
                     🎛️ {m1Resolved.effectiveLevel}
-                    {m1Resolved.isCapped ? " (máx)" : ""}
+                    {m1Resolved.isCapped ? s.maxSuffix : ""}
                   </span>
                 ) : m1.thinkingLevels ? (
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -529,7 +555,7 @@ export function CodexView({
                   </span>
                 ) : (
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    ⚡ Sem seletor
+                    {s.noSelector}
                   </span>
                 )}
               </div>
@@ -547,7 +573,7 @@ export function CodexView({
                   {m1.shortName}
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
-                  Trocar
+                  {s.swap}
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${openModelPicker === "p1" ? "rotate-180" : ""
                       }`}
@@ -561,10 +587,10 @@ export function CodexView({
                   <p className="text-[11px] font-bold text-[#0082B8] dark:text-sky-300">
                     {m1.family.toUpperCase()} •{" "}
                     {m1.environment === "antigravity"
-                      ? "Antigravity"
+                      ? s.envAntigravity
                       : m1.environment === "both"
-                        ? "API + AGY"
-                        : "API"}
+                        ? s.envBoth
+                        : s.envApi}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
                     {m1.superpower}
@@ -594,7 +620,7 @@ export function CodexView({
                 {m2Resolved.isAdjustable ? (
                   <span className="rounded-full bg-[#FFA300]/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-[#FFA300]/20 dark:text-amber-300">
                     🎛️ {m2Resolved.effectiveLevel}
-                    {m2Resolved.isCapped ? " (máx)" : ""}
+                    {m2Resolved.isCapped ? s.maxSuffix : ""}
                   </span>
                 ) : m2.thinkingLevels ? (
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -602,7 +628,7 @@ export function CodexView({
                   </span>
                 ) : (
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    ⚡ Sem seletor
+                    {s.noSelector}
                   </span>
                 )}
               </div>
@@ -620,7 +646,7 @@ export function CodexView({
                   {m2.shortName}
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFA300]/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 dark:bg-[#FFA300]/20 dark:text-amber-300">
-                  Trocar
+                  {s.swap}
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${openModelPicker === "p2" ? "rotate-180" : ""
                       }`}
@@ -633,10 +659,10 @@ export function CodexView({
                   <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                     {m2.family.toUpperCase()} •{" "}
                     {m2.environment === "antigravity"
-                      ? "Antigravity"
+                      ? s.envAntigravity
                       : m2.environment === "both"
-                        ? "API + AGY"
-                        : "API"}
+                        ? s.envBoth
+                        : s.envApi}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
                     {m2.superpower}
@@ -662,17 +688,17 @@ export function CodexView({
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-extrabold">
                     {openModelPicker === "p1"
-                      ? "🟦 Escolha o Modelo"
-                      : "🟧 Escolha o Modelo"}
+                      ? s.chooseModelP1
+                      : s.chooseModelP2}
                   </span>
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(
                       [
-                        { id: "all", label: "Todos" },
-                        { id: "antigravity", label: "🚀 Antigravity" },
-                        { id: "gemini", label: "Gemini" },
-                        { id: "claude", label: "Claude" },
+                        { id: "all", label: s.filterAll },
+                        { id: "antigravity", label: s.filterAntigravity },
+                        { id: "gemini", label: s.filterGemini },
+                        { id: "claude", label: s.filterClaude },
                       ] as const
                     ).map((f) => (
                       <button
@@ -693,7 +719,7 @@ export function CodexView({
                       className="ml-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                     >
                       <X className="h-3 w-3" />
-                      Fechar
+                      {s.close}
                     </button>
                   </div>
                 </div>
@@ -731,10 +757,10 @@ export function CodexView({
                           </span>
                           <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
                             {m.environment === "antigravity"
-                              ? "AGY"
+                              ? s.envShortAgy
                               : m.environment === "both"
-                                ? "API/AGY"
-                                : "API"}
+                                ? s.envShortBoth
+                                : s.envApi}
                           </span>
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">
@@ -764,7 +790,7 @@ export function CodexView({
                 isLeading={m1Leading}
                 align="left"
               />
-              <span>Comparativo Direto</span>
+              <span>{s.headToHead}</span>
               <VictoryCrown
                 wins={modelWins.p2Wins}
                 isLeading={m2Leading}
@@ -813,7 +839,7 @@ export function CodexView({
                       )}
                     </span>
                     <span className="text-[11px] text-slate-800 dark:text-slate-200">
-                      {row.label}
+                      {s[row.labelKey] as string}
                     </span>
                     <span
                       className={`flex items-center gap-1 ${w2
@@ -859,7 +885,7 @@ export function CodexView({
           <div className="mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-950/65">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-                🎛️ Medidor de Esforço (Antigravity Thinking):
+                {s.effortMeter}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {ANTIGRAVITY_SPECIAL_INFO.thinkingLevels.map((lvl, idx) => {
@@ -873,7 +899,7 @@ export function CodexView({
                       disabled={isLockedExtra}
                       title={
                         isLockedExtra
-                          ? "Exclusivo para Gemini 4 Neon e 4 Hydrogen"
+                          ? s.lockedExtraTitle
                           : undefined
                       }
                       onClick={() => {
@@ -909,9 +935,9 @@ export function CodexView({
                       🟦 {m1.shortName}:{" "}
                       {m1Resolved.isAdjustable
                         ? m1Resolved.isCapped
-                          ? `Travado em ${m1Resolved.effectiveLevel} (máx)`
-                          : `Ativo: ${m1Resolved.effectiveLevel}`
-                        : m1.thinkingLevels ?? "Fixo"}
+                          ? fmt(s.lockedAt, { level: m1Resolved.effectiveLevel })
+                          : fmt(s.active, { level: m1Resolved.effectiveLevel })
+                        : m1.thinkingLevels ?? s.fixed}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-bold ${m2Resolved.isAdjustable
@@ -922,21 +948,21 @@ export function CodexView({
                       🟧 {m2.shortName}:{" "}
                       {m2Resolved.isAdjustable
                         ? m2Resolved.isCapped
-                          ? `Travado em ${m2Resolved.effectiveLevel} (máx)`
-                          : `Ativo: ${m2Resolved.effectiveLevel}`
-                        : m2.thinkingLevels ?? "Fixo"}
+                          ? fmt(s.lockedAt, { level: m2Resolved.effectiveLevel })
+                          : fmt(s.active, { level: m2Resolved.effectiveLevel })
+                        : m2.thinkingLevels ?? s.fixed}
                     </span>
                   </div>
                   {isExtraLockedForPair && (
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                      Carbon/Argon vão até High (sem Extra).
+                      {s.extraNote}
                     </span>
                   )}
                 </>
               ) : (
                 <div className="flex w-full flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-slate-600 dark:text-slate-300">
-                    {m1.shortName} e {m2.shortName} têm métricas fixas e não usam este seletor.
+                    {fmt(s.fixedMetrics, { a: m1.shortName, b: m2.shortName })}
                   </span>
                   <button
                     type="button"
@@ -946,7 +972,7 @@ export function CodexView({
                     }}
                     className="rounded-full bg-[#00A1E0] px-3 py-1 text-[11px] font-extrabold text-white transition-all hover:bg-[#0082B8] active:scale-95"
                   >
-                    🚀 Testar com 4 Neon
+                    {s.tryWithNeon}
                   </button>
                 </div>
               )}
@@ -954,21 +980,21 @@ export function CodexView({
 
             <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
-                <span className="font-bold text-slate-500">⚡ Velocidade:</span>{" "}
+                <span className="font-bold text-slate-500">{s.speedLabel}</span>{" "}
                 <strong className="text-[#00A1E0]">
                   {"▮".repeat(thinkingSample.speed)}
                   {"▯".repeat(5 - thinkingSample.speed)}
                 </strong>
               </div>
               <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
-                <span className="font-bold text-slate-500">🧠 Profundidade:</span>{" "}
+                <span className="font-bold text-slate-500">{s.depthLabel}</span>{" "}
                 <strong className="text-[#6129E0] dark:text-purple-400">
                   {"▮".repeat(thinkingSample.depth)}
                   {"▯".repeat(5 - thinkingSample.depth)}
                 </strong>
               </div>
               <div className="rounded-2xl bg-slate-50 p-3 text-xs dark:bg-slate-900/70">
-                <span className="font-bold text-slate-500">💎 Uso de Cota:</span>{" "}
+                <span className="font-bold text-slate-500">{s.quotaLabel}</span>{" "}
                 <strong className="text-[#FFA300]">
                   {"▮".repeat(thinkingSample.quota)}
                   {"▯".repeat(5 - thinkingSample.quota)}
@@ -979,9 +1005,9 @@ export function CodexView({
             <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
               <strong>{thinkingSample.level}:</strong> {thinkingSample.usage} •{" "}
               <span className="text-[#0082B8] dark:text-sky-300">
-                🎨 {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.name}:
+                🎨 {nanoBanana.name}:
               </span>{" "}
-              {ANTIGRAVITY_SPECIAL_INFO.nanoBanana.description}
+              {nanoBanana.description}
             </p>
           </div>
 
@@ -989,7 +1015,7 @@ export function CodexView({
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
               <span className="text-[11px] font-extrabold text-[#0082B8] dark:text-sky-300">
-                Quando usar / Evitar:
+                {s.whenUseAvoid}
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {m1.useTags.map((t) => (
@@ -1013,7 +1039,7 @@ export function CodexView({
 
             <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
               <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
-                Quando usar / Evitar:
+                {s.whenUseAvoid}
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {m2.useTags.map((t) => (
@@ -1069,7 +1095,7 @@ export function CodexView({
                   : "border-slate-200 bg-white text-slate-700 hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                 }`}
             >
-              {preset.label}
+              {s.conceptPresets[preset.id]}
             </button>
           );
         })}
@@ -1109,7 +1135,7 @@ export function CodexView({
                 {c1.shortName}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6129E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#6129E0] dark:bg-[#6129E0]/30 dark:text-purple-300">
-                Trocar
+                {s.swap}
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${openConceptPicker === "p1" ? "rotate-180" : ""
                     }`}
@@ -1163,7 +1189,7 @@ export function CodexView({
                 {c2.shortName}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
-                Trocar
+                {s.swap}
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${openConceptPicker === "p2" ? "rotate-180" : ""
                     }`}
@@ -1200,8 +1226,8 @@ export function CodexView({
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold">
                   {openConceptPicker === "p1"
-                    ? "🟣 Escolha o Conceito"
-                    : "🟦 Escolha o Conceito"}
+                    ? s.chooseConceptP1
+                    : s.chooseConceptP2}
                 </span>
                 <button
                   type="button"
@@ -1209,12 +1235,12 @@ export function CodexView({
                   className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                 >
                   <X className="h-3 w-3" />
-                  Fechar
+                  {s.close}
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
-                {AI_CONCEPTS.map((c) => {
+                {locConcepts.map((c) => {
                   const isCurrent =
                     (openConceptPicker === "p1" && c.id === p1ConceptId) ||
                     (openConceptPicker === "p2" && c.id === p2ConceptId);
@@ -1260,7 +1286,7 @@ export function CodexView({
               isLeading={c1Leading}
               align="left"
             />
-            <span>Comparativo Direto</span>
+            <span>{s.headToHead}</span>
             <VictoryCrown
               wins={conceptWins.p2Wins}
               isLeading={c2Leading}
@@ -1287,7 +1313,7 @@ export function CodexView({
                     {v1}/5
                   </span>
                   <span className="text-[11px] text-slate-800 dark:text-slate-200">
-                    {row.label}
+                    {s[row.labelKey] as string}
                   </span>
                   <span
                     className={`flex items-center gap-1 ${w2
@@ -1323,7 +1349,7 @@ export function CodexView({
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
             <span className="text-[11px] font-extrabold text-[#6129E0] dark:text-purple-300">
-              Quando usar / Evitar:
+              {s.whenUseAvoid}
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {c1.useTags.map((t) => (
@@ -1344,13 +1370,13 @@ export function CodexView({
               ))}
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              💡 Ex.: {c1.miniExample}
+              {fmt(s.exampleShort, { text: c1.miniExample })}
             </p>
           </div>
 
           <div className="rounded-2xl bg-white/90 p-3 ring-1 ring-slate-200/80 dark:bg-slate-950/45 dark:ring-slate-800">
             <span className="text-[11px] font-extrabold text-[#0082B8] dark:text-sky-300">
-              Quando usar / Evitar:
+              {s.whenUseAvoid}
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {c2.useTags.map((t) => (
@@ -1371,7 +1397,7 @@ export function CodexView({
               ))}
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              💡 Ex.: {c2.miniExample}
+              {fmt(s.exampleShort, { text: c2.miniExample })}
             </p>
           </div>
         </div>

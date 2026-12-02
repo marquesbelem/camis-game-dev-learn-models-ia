@@ -3,14 +3,24 @@
 import React, { useState } from "react";
 import { BookMarked, Check, Copy, ExternalLink, HeartHandshake } from "lucide-react";
 import { COMMUNITY_CONFIG } from "@/config/community";
+import { useI18n } from "@/i18n/I18nProvider";
+import { playSfx } from "@/utils/soundEffects";
+
+const HIGHLIGHT_KEYS = [
+  "community.bookHighlight1",
+  "community.bookHighlight2",
+  "community.bookHighlight3",
+] as const;
 
 export function CommunityView() {
+  const { t } = useI18n();
   const [copiedPix, setCopiedPix] = useState(false);
 
   const handleCopyPix = async () => {
     try {
       await navigator.clipboard.writeText(COMMUNITY_CONFIG.pix.key);
       setCopiedPix(true);
+      playSfx("moeda");
       setTimeout(() => setCopiedPix(false), 2600);
     } catch {
       setCopiedPix(false);
@@ -25,19 +35,19 @@ export function CommunityView() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-extrabold text-blue-700 dark:bg-sky-950/60 dark:text-sky-300">
               <HeartHandshake className="h-4 w-4" />
-              Projeto Aberto & Gratuito
+              {t("community.badge")}
             </div>
             <h1 className="font-display text-lg text-slate-900 sm:text-xl dark:text-white">
-              Apoie com qualquer valor via Pix
+              {t("community.title")}
             </h1>
             <p className="text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-              {COMMUNITY_CONFIG.pix.description}
+              {t("community.pixDescription")}
             </p>
           </div>
 
           <div className="mt-5 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Chave ({COMMUNITY_CONFIG.pix.keyType})</span>
+              <span>{t("community.keyLabel", { type: t("community.keyType") })}</span>
               <span className="font-bold text-slate-700 dark:text-slate-200">
                 {COMMUNITY_CONFIG.pix.recipientName}
               </span>
@@ -54,12 +64,12 @@ export function CommunityView() {
                 {copiedPix ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Chave Copiada!
+                    {t("community.copied")}
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    Copiar Pix
+                    {t("community.copy")}
                   </>
                 )}
               </button>
@@ -72,22 +82,22 @@ export function CommunityView() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
               <BookMarked className="h-4 w-4" />
-              Leitura Recomendada (Afiliado)
+              {t("community.bookBadge")}
             </div>
             <h2 className="font-display text-lg text-slate-900 sm:text-xl dark:text-white">
-              {COMMUNITY_CONFIG.affiliateBook.title}
+              {t("community.bookTitle")}
             </h2>
             <p className="text-xs font-bold text-blue-700 dark:text-sky-400">
-              {COMMUNITY_CONFIG.affiliateBook.subtitle}
+              {t("community.bookSubtitle")}
             </p>
             <p className="text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
-              {COMMUNITY_CONFIG.affiliateBook.description}
+              {t("community.bookDescription")}
             </p>
             <ul className="space-y-1.5 pt-1 text-xs text-slate-700 dark:text-slate-300">
-              {COMMUNITY_CONFIG.affiliateBook.highlights.map((h) => (
-                <li key={h} className="flex items-center gap-2">
+              {HIGHLIGHT_KEYS.map((key) => (
+                <li key={key} className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  <span>{h}</span>
+                  <span>{t(key)}</span>
                 </li>
               ))}
             </ul>
@@ -100,7 +110,7 @@ export function CommunityView() {
               rel="sponsored noopener noreferrer"
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-extrabold text-white shadow-md transition-all hover:bg-slate-800 active:scale-95 dark:bg-amber-400 dark:text-slate-950 dark:hover:bg-amber-300"
             >
-              <span>{COMMUNITY_CONFIG.affiliateBook.ctaLabel}</span>
+              <span>{t("community.bookCta")}</span>
               <ExternalLink className="h-4 w-4" />
             </a>
           </div>

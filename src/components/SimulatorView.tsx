@@ -3,8 +3,13 @@
 import React, { useMemo, useState } from "react";
 import { FlaskConical, Sparkles, Zap } from "lucide-react";
 import { getModelById } from "@/data/modelsData";
+import { useI18n } from "@/i18n/I18nProvider";
+import { localizeModel } from "@/i18n/localize";
+import { SIMULATOR_STRINGS } from "@/i18n/simulatorStrings";
 
 export function SimulatorView() {
+  const { locale } = useI18n();
+  const s = SIMULATOR_STRINGS[locale];
   const [complexity, setComplexity] = useState<1 | 2 | 3>(2);
   const [contextNeed, setContextNeed] = useState<"short" | "medium" | "huge">("medium");
   const [multimodal, setMultimodal] = useState<"text" | "image" | "video-audio">("text");
@@ -19,57 +24,48 @@ export function SimulatorView() {
       | "gemini-4-carbon"
       | "gemini-4-argon"
       | "antigravity-orchestrator" = "antigravity-orchestrator";
-    let antigravityEffort = "Orchestrator (Neon + Hydrogen)";
-    let architectureTip =
-      "Para uso diário em desenvolvimento de software, Claude Sonnet e Gemini Flash (API) ou o modo Orchestrator no Google Antigravity entregam o melhor equilíbrio entre velocidade, qualidade e custo.";
-    let winnerBadge = "Empate Estratégico (Escolha por Ecossistema)";
+    let antigravityEffort = s.effortDefault;
+    let architectureTip = s.tipDefault;
+    let winnerBadge = s.badgeDefault;
 
     if (complexity === 3 || priority === "quality") {
       claudeId = "claude-opus";
       geminiId = "gemini-pro";
       antigravityId = contextNeed === "huge" ? "gemini-4-carbon" : "gemini-4-neon";
       antigravityEffort =
-        contextNeed === "huge"
-          ? "Gemini 4 Carbon (High) ou Orchestrator (Carbon)"
-          : "Gemini 4 Neon (Extra / xhigh) ou Argon (High)";
+        contextNeed === "huge" ? s.effortQualityHuge : s.effortQualityNormal;
       winnerBadge =
         contextNeed === "huge" || multimodal === "video-audio"
-          ? "Vantagem Gemini Pro / Carbon (Contexto & Multimodal)"
-          : "Empate Elite (Opus / Pro / Carbon & Neon Extra)";
-      architectureTip =
-        "Problemas arquiteturais críticos justificam Claude Opus ou Gemini Pro via API — e dentro do Antigravity, Gemini 4 Carbon (High), Argon (High) ou Neon com nível Extra (xhigh).";
+          ? s.badgeQualityGemini
+          : s.badgeQualityElite;
+      architectureTip = s.tipQuality;
     } else if (complexity === 1 && priority === "cost" && multimodal === "text") {
       claudeId = "claude-haiku";
       geminiId = "gemini-flash-lite";
       antigravityId = "gemini-4-hydrogen";
-      antigravityEffort = "Gemini 4 Hydrogen (Low) ou Gemini 3.8 Flash";
-      winnerBadge = "Foco Máximo em Economia & Velocidade";
-      architectureTip =
-        "Via API, Gemini Flash-Lite e Claude Haiku minimizam custos em alto volume. No Antigravity, Gemini 4 Hydrogen (Low) executa edições e scripts rápidos sem gastar cota pesada.";
+      antigravityEffort = s.effortCost;
+      winnerBadge = s.badgeCost;
+      architectureTip = s.tipCost;
     } else if (multimodal === "video-audio" || contextNeed === "huge") {
       claudeId = complexity === 2 ? "claude-sonnet" : "claude-haiku";
       geminiId = "gemini-flash";
       antigravityId = "gemini-4-neon";
-      antigravityEffort = "Gemini 4 Neon (Medium/High) ou Orchestrator";
-      winnerBadge = "Vantagem Gemini (Multimodal Nativo & Contexto)";
-      architectureTip =
-        "Quando o fluxo envolve vídeo, áudio ou centenas de milhares de tokens juntos, Gemini Flash/Pro e Gemini 4 Neon/Orchestrator no Antigravity levam vantagem nativa.";
+      antigravityEffort = s.effortMultimodal;
+      winnerBadge = s.badgeMultimodal;
+      architectureTip = s.tipMultimodal;
     }
 
-    const visualNote =
-      multimodal === "image"
-        ? " Dica Antigravity: para gerar mockups de UI ou diagramas, o agente aciona automaticamente o Nano Banana 2."
-        : "";
+    const visualNote = multimodal === "image" ? s.visualNote : "";
 
     return {
-      claude: getModelById(claudeId)!,
-      gemini: getModelById(geminiId)!,
-      antigravity: getModelById(antigravityId)!,
+      claude: localizeModel(getModelById(claudeId)!, locale),
+      gemini: localizeModel(getModelById(geminiId)!, locale),
+      antigravity: localizeModel(getModelById(antigravityId)!, locale),
       antigravityEffort,
       architectureTip: `${architectureTip}${visualNote}`,
       winnerBadge,
     };
-  }, [complexity, contextNeed, multimodal, priority]);
+  }, [complexity, contextNeed, multimodal, priority, locale, s]);
 
   const handleTouchControl = (fn: () => void) => {
     fn();
@@ -84,11 +80,16 @@ export function SimulatorView() {
           </div>
           <div>
             <h1 className="font-display text-lg text-slate-900 sm:text-xl dark:text-white">
-              Simulador: Qual Modelo Usar?
+              {s.title}
             </h1>
             <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Ajuste os parâmetros do seu projeto e veja em tempo real qual modelo{" "}
-              <strong>Claude</strong> e qual modelo <strong>Gemini</strong> se encaixam melhor.
+              {s.subtitle.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+                part.startsWith("**") ? (
+                  <strong key={i}>{part.slice(2, -2)}</strong>
+                ) : (
+                  <React.Fragment key={i}>{part}</React.Fragment>
+                )
+              )}
             </p>
           </div>
         </div>
@@ -98,13 +99,13 @@ export function SimulatorView() {
           {/* 1. Complexidade */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              1. Complexidade Lógica da Tarefa
+              {s.q1}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
-                { v: 1 as const, label: "Simples", sub: "Logs / Tags" },
-                { v: 2 as const, label: "Média", sub: "Features / Testes" },
-                { v: 3 as const, label: "Crítica", sub: "Arquitetura" },
+                { v: 1 as const, ...s.complexity.simple },
+                { v: 2 as const, ...s.complexity.medium },
+                { v: 3 as const, ...s.complexity.critical },
               ].map((item) => (
                 <button
                   key={item.v}
@@ -126,13 +127,13 @@ export function SimulatorView() {
           {/* 2. Prioridade */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              2. Prioridade do Projeto
+              {s.q2}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
-                { v: "cost" as const, label: "Economia", sub: "Alto volume" },
-                { v: "balanced" as const, label: "Equilíbrio", sub: "Uso diário" },
-                { v: "quality" as const, label: "Qualidade", sub: "Zero erro" },
+                { v: "cost" as const, ...s.priority.cost },
+                { v: "balanced" as const, ...s.priority.balanced },
+                { v: "quality" as const, ...s.priority.quality },
               ].map((item) => (
                 <button
                   key={item.v}
@@ -154,13 +155,13 @@ export function SimulatorView() {
           {/* 3. Tamanho do Contexto */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              3. Tamanho do Contexto de Entrada
+              {s.q3}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
-                { v: "short" as const, label: "Curto", sub: "1 arquivo" },
-                { v: "medium" as const, label: "Médio", sub: "Módulo / PR" },
-                { v: "huge" as const, label: "Gigante", sub: "Monorepo / Docs" },
+                { v: "short" as const, ...s.context.short },
+                { v: "medium" as const, ...s.context.medium },
+                { v: "huge" as const, ...s.context.huge },
               ].map((item) => (
                 <button
                   key={item.v}
@@ -182,13 +183,13 @@ export function SimulatorView() {
           {/* 4. Tipo de Mídia */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              4. Formato dos Dados
+              {s.q4}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
-                { v: "text" as const, label: "Código/Texto", sub: "Padrão dev" },
-                { v: "image" as const, label: "Print/UI", sub: "Screenshots" },
-                { v: "video-audio" as const, label: "Vídeo/Áudio", sub: "Multimodal" },
+                { v: "text" as const, ...s.media.text },
+                { v: "image" as const, ...s.media.image },
+                { v: "video-audio" as const, ...s.media.videoAudio },
               ].map((item) => (
                 <button
                   key={item.v}
@@ -222,7 +223,7 @@ export function SimulatorView() {
           {/* Card Claude Recomendado */}
           <div className="rounded-2xl border border-amber-300 bg-white p-4 shadow-xs dark:border-amber-800/60 dark:bg-slate-950/70">
             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-              Opção Anthropic (Claude)
+              {s.optionAnthropic}
             </span>
             <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
               {recommendation.claude.name}
@@ -238,7 +239,7 @@ export function SimulatorView() {
           {/* Card Gemini API / Série 3 Recomendado */}
           <div className="rounded-2xl border border-blue-300 bg-white p-4 shadow-xs dark:border-sky-800/60 dark:bg-slate-950/70">
             <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-blue-800 dark:bg-sky-900/60 dark:text-sky-300">
-              Opção Gemini (API / Série 3)
+              {s.optionGemini}
             </span>
             <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
               {recommendation.gemini.name}
@@ -254,7 +255,7 @@ export function SimulatorView() {
           {/* Card Google Antigravity */}
           <div className="rounded-2xl border-2 border-sky-400 bg-sky-50/50 p-4 shadow-xs dark:border-sky-600 dark:bg-sky-950/30">
             <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white dark:bg-sky-400 dark:text-slate-950">
-              🚀 No Google Antigravity
+              {s.optionAntigravity}
             </span>
             <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
               {recommendation.antigravity.name}
@@ -271,7 +272,7 @@ export function SimulatorView() {
         <div className="flex items-start gap-2.5 rounded-2xl bg-white/90 p-4 text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900/80 dark:text-slate-300 dark:ring-slate-800">
           <Zap className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400" />
           <p>
-            <strong>Parecer de Arquitetura:</strong> {recommendation.architectureTip}
+            <strong>{s.architectureOpinion}</strong> {recommendation.architectureTip}
           </p>
         </div>
       </div>

@@ -6,47 +6,50 @@ import { usePathname } from "next/navigation";
 import { Cpu, FlaskConical, HeartHandshake, Swords } from "lucide-react";
 import { getDuelBySlug } from "@/data/seoData";
 import { playTapSfx } from "@/utils/soundEffects";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { TranslationKey } from "@/i18n/dictionaries";
 
 export type AppTab = "models" | "concepts" | "simulator" | "community";
 
 const NAV_ITEMS: Array<{
   id: AppTab;
   href: string;
-  label: string;
-  mobileLabel: string;
+  label: TranslationKey;
+  mobileLabel: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
     id: "models",
     href: "/",
-    label: "Modelos VS",
-    mobileLabel: "Modelos",
+    label: "nav.models",
+    mobileLabel: "nav.modelsShort",
     icon: Swords,
   },
   {
     id: "concepts",
     href: "/conceitos",
-    label: "Conceitos VS",
-    mobileLabel: "Conceitos",
+    label: "nav.concepts",
+    mobileLabel: "nav.conceptsShort",
     icon: Cpu,
   },
   {
     id: "simulator",
     href: "/simulador",
-    label: "Simulador",
-    mobileLabel: "Simulador",
+    label: "nav.simulator",
+    mobileLabel: "nav.simulatorShort",
     icon: FlaskConical,
   },
   {
     id: "community",
     href: "/apoie",
-    label: "Apoie & Livro",
-    mobileLabel: "Apoie",
+    label: "nav.support",
+    mobileLabel: "nav.supportShort",
     icon: HeartHandshake,
   },
 ];
 
 export function BottomNav() {
+  const { t } = useI18n();
   const pathname = usePathname();
   const duelSlug = pathname.startsWith("/duelo/")
     ? pathname.slice("/duelo/".length).split("/")[0]
@@ -71,7 +74,7 @@ export function BottomNav() {
     <>
       {/* Navegação Desktop (Pills horizontais) */}
       <nav
-        aria-label="Navegação principal"
+        aria-label={t("nav.aria")}
         className="mx-auto mt-4 hidden max-w-5xl items-center justify-center gap-2 px-6 md:flex"
       >
         {NAV_ITEMS.map((item) => {
@@ -90,7 +93,7 @@ export function BottomNav() {
               }`}
             >
               <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           );
         })}
@@ -98,7 +101,7 @@ export function BottomNav() {
 
       {/* Navegação Mobile-First Fixa Inferior */}
       <nav
-        aria-label="Navegação mobile"
+        aria-label={t("nav.ariaMobile")}
         className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-3xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl shadow-slate-900/10 backdrop-blur-lg md:hidden dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-black/50"
       >
         {NAV_ITEMS.map((item) => {
@@ -117,7 +120,7 @@ export function BottomNav() {
               }`}
             >
               <Icon className="h-4 w-4" />
-              <span>{item.mobileLabel}</span>
+              <span>{t(item.mobileLabel)}</span>
             </Link>
           );
         })}
