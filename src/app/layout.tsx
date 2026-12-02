@@ -5,6 +5,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { HeaderHUD } from "@/components/HeaderHUD";
 import { BottomNav } from "@/components/BottomNav";
 import { FooterSignature } from "@/components/FooterSignature";
+import { I18nProvider } from "@/i18n/I18nProvider";
+import { ProgressProvider } from "@/gamification/ProgressProvider";
 import { SITE_CONFIG } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next"
 
@@ -175,14 +177,18 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ThemeProvider>
-          <div className="flex min-h-screen flex-col">
-            <HeaderHUD />
-            <BottomNav />
-            <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
-              {children}
-            </main>
-            <FooterSignature />
-          </div>
+          <I18nProvider>
+            <ProgressProvider>
+              <div className="flex min-h-screen flex-col">
+                <HeaderHUD />
+                <BottomNav />
+                <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
+                  {children}
+                </main>
+                <FooterSignature />
+              </div>
+            </ProgressProvider>
+          </I18nProvider>
         </ThemeProvider>
         <Analytics />
       </body>

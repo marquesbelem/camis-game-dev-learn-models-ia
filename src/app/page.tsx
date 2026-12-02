@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CodexView } from "@/components/CodexView";
+import { HomeIntro } from "@/components/HomeIntro";
 import {
   JsonLdScript,
   ModelsSeoCatalog,
@@ -47,15 +48,7 @@ export default function HomePage() {
     <>
       <JsonLdScript data={homeJsonLd} />
 
-      <div className="mb-4 rounded-3xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-sm sm:px-5 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-base text-slate-900 sm:text-xl dark:text-white">
-          Comparador de Modelos de IA: Claude vs. Gemini & Antigravity
-        </h1>
-        <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-300">
-          Compare velocidade, raciocínio, economia, multimodalidade e níveis de
-          esforço (Low a Extra) para escolher o modelo ideal em segundos.
-        </p>
-      </div>
+      <HomeIntro />
 
       <CodexView mode="models" />
       <ModelsSeoCatalog />

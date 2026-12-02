@@ -4,9 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { COMMUNITY_CONFIG } from "@/config/community";
 import { useTheme } from "./ThemeProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function FooterSignature() {
   const { theme, mounted } = useTheme();
+  const { t } = useI18n();
 
   return (
     <footer className="mx-auto mt-10 mb-24 max-w-5xl px-4 md:mb-10">
@@ -18,15 +20,15 @@ export function FooterSignature() {
                 ? "/brand/logo-branco-azul.png"
                 : "/brand/logo-amarelo-azul.png"
             }
-            alt="Logotipo Camis GameDev"
+            alt={t("footer.logoAlt")}
             className="h-10 w-auto shrink-0 object-contain sm:h-12 md:h-14"
           />
           <div>
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              AI Arena VS • Plataforma Educacional Gratuita
+              {t("footer.title")}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Comparativos diretos Claude vs. Gemini, Antigravity e Conceitos de IA
+              {t("footer.subtitle")}
             </p>
           </div>
         </div>
@@ -36,10 +38,10 @@ export function FooterSignature() {
             href="/apoie"
             className="rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
           >
-            💛 Apoiar com Pix ou Livro Recomendado
+            {t("footer.support")}
           </Link>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            Desenvolvido por{" "}
+            {t("footer.developedBy")}{" "}
             <a
               href={COMMUNITY_CONFIG.authorLinks.portfolioUrl}
               target="_blank"
