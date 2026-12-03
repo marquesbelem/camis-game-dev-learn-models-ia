@@ -44,11 +44,11 @@ const pt = {
   "community.badge": "Projeto Aberto & Gratuito",
   "community.title": "Apoie com qualquer valor via Pix",
   "community.pixDescription":
-    "Esta plataforma é 100% gratuita, aberta e sem anúncios invasivos. Se ela te ajudou a entender melhor IA e escolher seus modelos, considere apoiar com um café via Pix!",
+    "Esta plataforma é 100% gratuita, aberta e sem anúncios invasivos (apoiar é voluntário e não concede XP ou vantagens no jogo). Se ela te ajudou a entender melhor IA e escolher seus modelos, considere apoiar com um café via Pix!",
   "community.keyLabel": "Chave ({type})",
   "community.keyType": "E-mail",
-  "community.copied": "Chave Copiada!",
-  "community.copy": "Copiar Pix",
+  "community.copied": "✓ Chave Pix copiada!",
+  "community.copy": "Copiar chave Pix",
   "community.bookBadge": "Leitura Recomendada (Afiliado)",
   "community.bookTitle":
     "Engenharia de IA: Construindo Aplicações com Modelos de Fundação",
@@ -104,13 +104,13 @@ const en: Record<TranslationKey, string> = {
   "hud.cursorOn": "Disable cursor mini-avatars",
   "hud.cursorOff": "Enable cursor mini-avatars",
   "community.badge": "Open & Free Project",
-  "community.title": "Support with any amount via Pix",
+  "community.title": "Support via Pix (Brazil)",
   "community.pixDescription":
-    "This platform is 100% free, open and ad-free. If it helped you understand AI better and choose your models, consider buying me a coffee via Pix!",
+    "This platform is 100% free, open and ad-free (supporting is voluntary and grants no XP or in-game perks). If it helped you understand AI better and choose your models, consider buying me a coffee via Pix!",
   "community.keyLabel": "Key ({type})",
   "community.keyType": "E-mail",
-  "community.copied": "Key Copied!",
-  "community.copy": "Copy Pix",
+  "community.copied": "✓ Pix key copied!",
+  "community.copy": "Copy Pix key",
   "community.bookBadge": "Recommended Reading (Affiliate)",
   "community.bookTitle":
     "AI Engineering: Building Applications with Foundation Models",
