@@ -147,7 +147,7 @@ export function CodexView({
   const locModels = useLocalizedModels();
   const locConcepts = useLocalizedConcepts();
   const [copiedShare, setCopiedShare] = useState(false);
-  const { registerDuel } = useProgress();
+  const { registerDuel, registerShare } = useProgress();
 
   // Estado Modelos VS
   const [p1ModelId, setP1ModelId] = useState<ModelId>(
@@ -287,8 +287,8 @@ export function CodexView({
       : `concepts:${[p1ConceptId, p2ConceptId].sort().join("|")}`;
   useEffect(() => {
     if (!duelInteracted.current) return;
-    registerDuel(duelKey);
-  }, [duelKey, registerDuel]);
+    registerDuel(duelKey, mode);
+  }, [duelKey, mode, registerDuel]);
   const m1 =
     locModels.find((m) => m.id === p1ModelId) ?? locModels[0];
   const m2 =
@@ -383,6 +383,7 @@ export function CodexView({
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url: absoluteUrl });
+        registerShare(duelKey);
         return;
       } catch {
         // Fallback para copiar no clipboard se o usuário cancelar ou não suportar
@@ -391,6 +392,7 @@ export function CodexView({
 
     try {
       await navigator.clipboard.writeText(absoluteUrl);
+      registerShare(duelKey);
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2200);
     } catch {
@@ -399,7 +401,7 @@ export function CodexView({
   };
 
   const renderShareBar = () => (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
+    <div className="camis-surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl! px-3.5 py-2 text-xs shadow-sm">
       <span className="font-bold text-slate-600 dark:text-slate-300">
         ⚔️{" "}
         {mode === "models"
@@ -411,7 +413,7 @@ export function CodexView({
           <Link
             href={`/duelo/${matchedCuratedDuel.slug}`}
             onClick={() => playTapSfx()}
-            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#0082B8] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700 transition-colors hover:bg-rose-50 hover:text-[#BE123C] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <span>{s.viewFullAnalysis}</span>
             <ExternalLink className="h-3 w-3" />
@@ -420,7 +422,7 @@ export function CodexView({
         <button
           type="button"
           onClick={handleShareDuel}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#00A1E0]/15 px-3 py-1 text-[11px] font-extrabold text-[#0082B8] transition-all hover:bg-[#00A1E0]/25 active:scale-95 dark:bg-[#00A1E0]/20 dark:text-sky-300"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48]/15 px-3 py-1 text-[11px] font-extrabold text-[#BE123C] transition-all hover:bg-[#E11D48]/25 active:scale-95 dark:bg-rose-500/20 dark:text-rose-300"
         >
           {copiedShare ? (
             <>
@@ -452,9 +454,9 @@ export function CodexView({
       : matchedCuratedDuel.whenChooseP1;
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-3.5 text-xs shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900/75">
+      <div className="camis-surface-card rounded-2xl! p-3.5 text-xs shadow-sm sm:p-4">
         <p className="leading-relaxed text-slate-700 dark:text-slate-200">
-          <strong className="font-extrabold text-[#0082B8] dark:text-sky-300">
+          <strong className="tier-foil-title font-extrabold">
             {s.quickVerdict}
           </strong>{" "}
           {matchedCuratedDuel.verdictSummary}
@@ -515,8 +517,8 @@ export function CodexView({
                   setOpenModelPicker(null);
                 }}
                 className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 ${isActive
-                    ? "border-[#00A1E0] bg-[#F0FAFE] text-[#0082B8] ring-1 ring-[#00A1E0]/40 dark:border-sky-400 dark:bg-[#00A1E0]/20 dark:text-sky-200"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                    ? "border-[#E11D48] bg-rose-50 text-[#BE123C] ring-1 ring-[#E11D48]/40 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-[#E11D48] hover:text-[#BE123C] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                   }`}
               >
                 {s.modelPresets[preset.id]}
@@ -529,11 +531,11 @@ export function CodexView({
         {renderQuickVerdict()}
 
         {/* PALCO CENTRAL P1 VS P2 */}
-        <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#F0FAFE] via-white to-amber-50/50 p-4 text-slate-900 shadow-sm sm:p-6 dark:border-slate-800 dark:from-[#0F172A] dark:via-[#07263B] dark:to-[#0F172A] dark:text-white dark:shadow-xl">
+        <div className="camis-surface-card p-4 text-slate-900 shadow-sm sm:p-6 dark:text-white dark:shadow-xl">
           <div className="relative grid grid-cols-2 gap-3 sm:gap-5">
             {/* Card P1 */}
             <div
-              className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p1"
+              className={`camis-subcard rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p1"
                 ? "border-[#00A1E0] bg-[#F0FAFE] ring-2 ring-[#00A1E0]/35 dark:bg-[#00A1E0]/15"
                 : m1Leading
                   ? "border-[#00A1E0] bg-white shadow-[0_0_28px_rgba(0,161,224,0.45)] ring-2 ring-[#00A1E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(0,161,224,0.6)]"
@@ -569,7 +571,7 @@ export function CodexView({
                 aria-expanded={openModelPicker === "p1"}
                 className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#00A1E0]/50 bg-[#F0FAFE] px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#00A1E0] dark:border-[#00A1E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
               >
-                <span className="font-display truncate text-xs sm:text-base">
+                <span className="font-display tier-foil-title truncate text-xs sm:text-base">
                   {m1.shortName}
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">
@@ -600,13 +602,13 @@ export function CodexView({
             </div>
 
             {/* Emblema VS */}
-            <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
+            <div className="tier-vs-badge pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
               VS
             </div>
 
             {/* Card P2 */}
             <div
-              className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p2"
+              className={`camis-subcard rounded-2xl border-2 p-3 transition-all sm:p-4 ${openModelPicker === "p2"
                 ? "border-[#FFA300] bg-amber-50/70 ring-2 ring-[#FFA300]/35 dark:bg-[#FFA300]/15"
                 : m2Leading
                   ? "border-[#FFA300] bg-white shadow-[0_0_28px_rgba(255,163,0,0.5)] ring-2 ring-[#FFA300]/70 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(255,163,0,0.6)]"
@@ -783,14 +785,16 @@ export function CodexView({
           </AnimatePresence>
 
           {/* Placar de Atributos Frente a Frente */}
-          <div className="mt-5 space-y-2.5 rounded-2xl bg-white/90 p-3.5 ring-1 ring-slate-200/80 sm:p-4 dark:bg-slate-950/55 dark:ring-slate-800">
+          <div className="camis-subcard mt-5 space-y-2.5 rounded-2xl bg-white/90 p-3.5 ring-1 ring-slate-200/80 sm:p-4 dark:bg-slate-950/55 dark:ring-slate-800">
             <div className="flex items-center justify-between text-[11px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
               <VictoryCrown
                 wins={modelWins.p1Wins}
                 isLeading={m1Leading}
                 align="left"
               />
-              <span>{s.headToHead}</span>
+              <span className="font-display tier-foil-title text-xs">
+                {s.headToHead}
+              </span>
               <VictoryCrown
                 wins={modelWins.p2Wins}
                 isLeading={m2Leading}
@@ -882,9 +886,9 @@ export function CodexView({
           </div>
 
           {/* Medidor Interativo de Esforço do Antigravity (Vinculado aos Lutadores) */}
-          <div className="mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-950/65">
+          <div className="camis-subcard mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-950/65">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+              <span className="font-display tier-foil-title text-xs">
                 {s.effortMeter}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -910,7 +914,7 @@ export function CodexView({
                       className={`rounded-full px-3 py-1 text-xs font-extrabold transition-all ${isLockedExtra
                           ? "cursor-not-allowed bg-slate-100 text-slate-400 opacity-50 dark:bg-slate-800/70 dark:text-slate-500"
                           : isActive
-                            ? "bg-[#00A1E0] text-white shadow-sm"
+                            ? "bg-[#E11D48] text-white shadow-sm"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         }`}
                     >
@@ -970,7 +974,7 @@ export function CodexView({
                       playTapSfx();
                       setP2ModelId("gemini-4-neon");
                     }}
-                    className="rounded-full bg-[#00A1E0] px-3 py-1 text-[11px] font-extrabold text-white transition-all hover:bg-[#0082B8] active:scale-95"
+                    className="rounded-full bg-[#E11D48] px-3 py-1 text-[11px] font-extrabold text-white transition-all hover:bg-[#BE123C] active:scale-95"
                   >
                     {s.tryWithNeon}
                   </button>
@@ -1104,12 +1108,12 @@ export function CodexView({
       {renderShareBar()}
       {renderQuickVerdict()}
 
-      {/* PALCO CENTRAL CONCEITO P1 VS P2 (Identidade Roxo #6129E0 vs Azul #00A1E0) */}
-      <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-50/70 via-white to-[#F0FAFE] p-4 text-slate-900 shadow-sm sm:p-6 dark:border-purple-900/50 dark:from-[#17112B] dark:via-[#0F172A] dark:to-[#07263B] dark:text-white dark:shadow-xl">
+      {/* PALCO CENTRAL CONCEITO P1 VS P2 */}
+      <div className="camis-surface-card p-4 text-slate-900 shadow-sm sm:p-6 dark:text-white dark:shadow-xl">
         <div className="relative grid grid-cols-2 gap-3 sm:gap-5">
           {/* Card Conceito P1 */}
           <div
-            className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p1"
+            className={`camis-subcard rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p1"
               ? "border-[#6129E0] bg-purple-50 ring-2 ring-[#6129E0]/35 dark:bg-[#6129E0]/20"
               : c1Leading
                 ? "border-[#6129E0] bg-white shadow-[0_0_28px_rgba(97,41,224,0.42)] ring-2 ring-[#6129E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(97,41,224,0.65)]"
@@ -1131,7 +1135,7 @@ export function CodexView({
               aria-expanded={openConceptPicker === "p1"}
               className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6129E0]/45 bg-purple-50/80 px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#6129E0] dark:border-[#6129E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
             >
-              <span className="font-display truncate text-xs sm:text-base">
+              <span className="font-display tier-foil-title truncate text-xs sm:text-base">
                 {c1.shortName}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6129E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#6129E0] dark:bg-[#6129E0]/30 dark:text-purple-300">
@@ -1157,13 +1161,13 @@ export function CodexView({
           </div>
 
           {/* Emblema VS Central */}
-          <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
+          <div className="tier-vs-badge pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FFA300] font-display text-xs font-black text-slate-950 shadow-md sm:h-12 sm:w-12 sm:text-sm dark:border-[#0F172A]">
             VS
           </div>
 
           {/* Card Conceito P2 */}
           <div
-            className={`rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p2"
+            className={`camis-subcard rounded-2xl border-2 p-3 transition-all sm:p-4 ${openConceptPicker === "p2"
               ? "border-[#00A1E0] bg-[#F0FAFE] ring-2 ring-[#00A1E0]/35 dark:bg-[#00A1E0]/15"
               : c2Leading
                 ? "border-[#00A1E0] bg-white shadow-[0_0_28px_rgba(0,161,224,0.45)] ring-2 ring-[#00A1E0]/60 dark:bg-slate-900/85 dark:shadow-[0_0_34px_rgba(0,161,224,0.6)]"
@@ -1185,7 +1189,7 @@ export function CodexView({
               aria-expanded={openConceptPicker === "p2"}
               className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#00A1E0]/50 bg-[#F0FAFE] px-3 py-2 text-left text-slate-900 transition-colors hover:border-[#00A1E0] dark:border-[#00A1E0]/60 dark:bg-[#0F172A]/90 dark:text-white dark:hover:bg-[#0F172A]"
             >
-              <span className="font-display truncate text-xs sm:text-base">
+              <span className="font-display tier-foil-title truncate text-xs sm:text-base">
                 {c2.shortName}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#00A1E0]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#0082B8] dark:bg-[#00A1E0]/20 dark:text-sky-300">

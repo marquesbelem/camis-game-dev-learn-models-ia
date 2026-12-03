@@ -71,3 +71,46 @@ export function playSfx(name: SfxName, force = false): void {
 export function playTapSfx(): void {
   playSfx("clique");
 }
+
+let gemToneTimer: ReturnType<typeof setTimeout> | null = null;
+let gemToneStep = 0;
+
+/** Escala sonora ascendente suave (dó-ré-mi...) ao aspirar gemas .io. Respeita opt-in. */
+export function playGemPickupTone(): void {
+  if (typeof window === "undefined") return;
+  if (!isSfxEnabled()) return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const freq = Math.min(1120, 340 + gemToneStep * 48);
+    gemToneStep = Math.min(16, gemToneStep + 1);
+    if (gemToneTimer) clearTimeout(gemToneTimer);
+    gemToneTimer = setTimeout(() => {
+      gemToneStep = 0;
+    }, 450);
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(
+      freq * 1.18,
+      ctx.currentTime + 0.06
+    );
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.095);
+    osc.onended = () => {
+      void ctx.close().catch(() => {});
+    };
+  } catch {
+    // Ignora silenciosamente
+  }
+}

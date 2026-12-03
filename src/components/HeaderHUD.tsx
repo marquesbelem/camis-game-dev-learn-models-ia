@@ -2,19 +2,33 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flame, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Locale } from "@/i18n/dictionaries";
 import { useProgress, XP_PER_LEVEL } from "@/gamification/ProgressProvider";
+import { TIERS } from "@/gamification/gamificationConfig";
 import { isSfxEnabled, playSfx, setSfxEnabled } from "@/utils/soundEffects";
+import { EvolvingAvatar } from "./EvolvingAvatar";
 
 const LOCALES: Locale[] = ["pt", "en"];
 
 export function HeaderHUD() {
   const { theme, toggleTheme, mounted } = useTheme();
   const { locale, setLocale, t } = useI18n();
-  const { level, xpInLevel, streak, lastEvent } = useProgress();
+  const {
+    level,
+    xpInLevel,
+    tierIndex,
+    streak,
+    lastEvent,
+    cursorFx,
+    toggleCursorFx,
+    bestBySlot,
+    deckOpen,
+    setDeckOpen,
+    setDeckExpanded,
+  } = useProgress();
   // Efeitos sonoros: opt-in, desligado por padrão
   const [soundOn, setSoundOn] = useState(false);
 
@@ -35,30 +49,74 @@ export function HeaderHUD() {
     playSfx("clique");
   };
 
+  const handleToggleAvatarCard = () => {
+    const next = !deckOpen;
+    setDeckOpen(next);
+    if (next && typeof window !== "undefined" && window.scrollY > 80) {
+      requestAnimationFrame(() => {
+        document
+          .getElementById("camis-rpg-deck")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
+
+  const handleFocusDeck = () => {
+    setDeckOpen(true, true);
+    setDeckExpanded(true);
+    requestAnimationFrame(() => {
+      const el = document.getElementById("camis-rpg-deck");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const iconBtn =
-    "flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-blue-100 hover:text-blue-700 active:scale-95 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700";
+    "flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-rose-100 hover:text-[#BE123C] active:scale-95 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-slate-700";
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-950/85">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-        {/* Marca Camis GameDev */}
-        <Link href="/" className="flex items-center gap-3 py-1">
-          <div className="leading-tight">
-            <span className="font-display block text-xs tracking-wide text-[#00A1E0] sm:text-sm dark:text-sky-400">
+        {/* Marca Camis GameDev + Avatar clicável */}
+        <div className="flex items-center gap-2.5 py-1">
+          <EvolvingAvatar
+            tierIndex={tierIndex}
+            hasAura={Boolean(bestBySlot.aura)}
+            size="sm"
+            onClick={handleToggleAvatarCard}
+            ariaLabel={
+              deckOpen ? t("hud.hideAvatarCard") : t("hud.showAvatarCard")
+            }
+            title={deckOpen ? t("hud.hideAvatarCard") : t("hud.showAvatarCard")}
+            ariaExpanded={deckOpen}
+            ariaControls="camis-rpg-deck"
+            isActive={deckOpen}
+          />
+          <Link
+            href="/"
+            className="leading-tight transition-opacity hover:opacity-85"
+          >
+            <span className="font-display tier-foil-title block text-xs tracking-wide sm:text-sm">
               {t("brand.name")}
             </span>
             <span className="hidden text-[11px] font-semibold text-slate-500 sm:block dark:text-slate-400">
               {t("header.tagline")}
             </span>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
-        <div className="flex items-center gap-2">
-          {/* HUD de gamificação: nível, XP e sequência */}
-          <div
-            className="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-extrabold text-slate-700 min-[420px]:flex dark:bg-slate-800 dark:text-slate-200"
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* HUD de gamificação: nível, XP, tier e sequência */}
+          <button
+            type="button"
+            onClick={handleFocusDeck}
+            title={t("hud.rpgPanel")}
+            className="camis-surface-card hidden items-center gap-2 rounded-full! px-3 py-1.5 text-[11px] font-extrabold text-slate-700 transition-colors hover:text-[#BE123C] min-[460px]:flex dark:text-slate-200"
             aria-live="polite"
           >
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: TIERS[tierIndex].colors[1] }}
+            />
             <span>
               {t("hud.level")} {level}
             </span>
@@ -71,7 +129,7 @@ export function HeaderHUD() {
               className="h-2 w-14 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700"
             >
               <div
-                className="h-full rounded-full bg-[#00A1E0] transition-all"
+                className="xp-bar-fill h-full rounded-full"
                 style={{ width: `${(xpInLevel / XP_PER_LEVEL) * 100}%` }}
               />
             </div>
@@ -89,7 +147,23 @@ export function HeaderHUD() {
                   ? t("hud.newDuel", { n: lastEvent.value })
                   : ""}
             </span>
-          </div>
+          </button>
+
+          {/* Toggle Mini-Avatares no cursor */}
+          <button
+            type="button"
+            onClick={toggleCursorFx}
+            aria-pressed={cursorFx}
+            aria-label={cursorFx ? t("hud.cursorOn") : t("hud.cursorOff")}
+            title={cursorFx ? t("hud.cursorOn") : t("hud.cursorOff")}
+            className={`hidden h-10 w-10 items-center justify-center rounded-full transition-colors sm:flex ${
+              cursorFx
+                ? "bg-rose-50 text-[#E11D48] dark:bg-rose-950/60 dark:text-rose-300"
+                : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
+            }`}
+          >
+            <Sparkles className="h-4 w-4" />
+          </button>
 
           {/* Alternador de idioma PT | EN */}
           <div
@@ -107,8 +181,8 @@ export function HeaderHUD() {
                 title={t(code === "pt" ? "lang.pt" : "lang.en")}
                 className={`min-h-8 rounded-full px-2.5 text-[11px] font-extrabold transition-colors ${
                   locale === code
-                    ? "bg-blue-600 text-white dark:bg-sky-500 dark:text-slate-950"
-                    : "text-slate-600 hover:text-blue-700 dark:text-slate-300"
+                    ? "bg-[#E11D48] text-white dark:bg-rose-500 dark:text-white"
+                    : "text-slate-600 hover:text-[#BE123C] dark:text-slate-300"
                 }`}
               >
                 {code.toUpperCase()}
@@ -125,7 +199,7 @@ export function HeaderHUD() {
             className={iconBtn}
           >
             {soundOn ? (
-              <Volume2 className="h-4 w-4 text-[#00A1E0]" />
+              <Volume2 className="h-4 w-4 text-[#E11D48] dark:text-rose-400" />
             ) : (
               <VolumeX className="h-4 w-4 text-slate-400" />
             )}

@@ -88,8 +88,8 @@ export function BottomNav() {
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all active:scale-95 ${
                 isActive
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/25 dark:bg-sky-500 dark:text-slate-950"
-                  : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blue-50 hover:text-blue-700 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800 dark:hover:bg-slate-800"
+                  ? "bg-[#E11D48] text-white shadow-md shadow-rose-600/25 dark:bg-rose-500 dark:text-white"
+                  : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-rose-50 hover:text-[#BE123C] dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800 dark:hover:bg-slate-800"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -115,8 +115,8 @@ export function BottomNav() {
               aria-current={isActive ? "page" : undefined}
               className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-bold transition-all active:scale-95 ${
                 isActive
-                  ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
-                  : "text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-sky-300"
+                  ? "bg-[#E11D48] text-white shadow-sm dark:bg-rose-500 dark:text-white"
+                  : "text-slate-500 hover:text-[#E11D48] dark:text-slate-400 dark:hover:text-rose-300"
               }`}
             >
               <Icon className="h-4 w-4" />

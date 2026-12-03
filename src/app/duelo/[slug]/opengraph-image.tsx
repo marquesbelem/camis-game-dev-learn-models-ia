@@ -91,7 +91,7 @@ export default async function DuelOpenGraphImage({
           justifyContent: "space-between",
           padding: "48px 56px",
           background:
-            "linear-gradient(135deg, #020617 0%, #07263B 55%, #0082B8 100%)",
+            "linear-gradient(135deg, #020617 0%, #3B0718 55%, #BE123C 100%)",
           color: "#FFFFFF",
           fontFamily: bodyFont,
         }}
@@ -171,8 +171,8 @@ export default async function DuelOpenGraphImage({
                 display: "flex",
                 padding: "14px 28px",
                 borderRadius: 24,
-                backgroundColor: "rgba(0, 161, 224, 0.25)",
-                border: "2px solid #00A1E0",
+                backgroundColor: "rgba(225, 29, 72, 0.25)",
+                border: "2px solid #E11D48",
                 fontSize: 40,
                 fontFamily: displayFont,
               }}
@@ -237,7 +237,7 @@ export default async function DuelOpenGraphImage({
           <div style={{ display: "flex" }}>
             Comparativo 1v1 Interativo • 100% Gratuito
           </div>
-          <div style={{ display: "flex", color: "#38BDF8" }}>
+          <div style={{ display: "flex", color: "#FB7185" }}>
             ai-arena-vs.vercel.app
           </div>
         </div>
