@@ -39,8 +39,8 @@ export function ModelsSeoCatalog() {
   return (
     <div className="mt-6 space-y-5">
       {/* Links internos para páginas de duelos populares */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+      <section className="camis-surface-card p-5 shadow-sm sm:p-6">
+        <h2 className="font-display tier-foil-title text-base sm:text-lg">
           {s.modelsDuelsTitle}
         </h2>
         <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-300">
@@ -51,7 +51,7 @@ export function ModelsSeoCatalog() {
             <Link
               key={duel.slug}
               href={`/duelo/${duel.slug}`}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#00A1E0] hover:bg-[#F0FAFE] hover:text-[#0082B8] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 dark:hover:border-sky-400 dark:hover:text-sky-300"
+              className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#E11D48] hover:bg-rose-50 hover:text-[#BE123C] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 dark:hover:border-rose-400 dark:hover:text-rose-300"
             >
               {duel.seoTitle.replace(/ — .+$/, "")}
             </Link>
@@ -60,18 +60,18 @@ export function ModelsSeoCatalog() {
       </section>
 
       {/* Catálogo completo indexável em acordeão nativo */}
-      <details className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <details className="camis-surface-card p-5 shadow-sm sm:p-6">
         <summary className="cursor-pointer list-none">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+              <h2 className="font-display tier-foil-title text-base sm:text-lg">
                 {s.catalogTitle}
               </h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {s.catalogHint}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#0082B8] dark:bg-sky-950/60 dark:text-sky-300">
+            <span className="shrink-0 rounded-full bg-rose-50 px-3 py-1 text-xs font-extrabold text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300">
               {s.catalogCta}
             </span>
           </div>
@@ -81,13 +81,13 @@ export function ModelsSeoCatalog() {
           {models.map((model) => (
             <article
               key={model.id}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+              className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-sm text-slate-900 dark:text-white">
+                <h3 className="font-display tier-foil-title text-sm">
                   {model.name}
                 </h3>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0082B8] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-sky-300 dark:ring-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#BE123C] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-rose-300 dark:ring-slate-700">
                   {model.contextWindowLabel}
                 </span>
               </div>
@@ -126,8 +126,8 @@ export function ConceptsSeoCatalog() {
 
   return (
     <div className="mt-6 space-y-5">
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+      <section className="camis-surface-card p-5 shadow-sm sm:p-6">
+        <h2 className="font-display tier-foil-title text-base sm:text-lg">
           {s.conceptsDuelsTitle}
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -143,11 +143,11 @@ export function ConceptsSeoCatalog() {
         </div>
       </section>
 
-      <details className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <details className="camis-surface-card p-5 shadow-sm sm:p-6">
         <summary className="cursor-pointer list-none">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+              <h2 className="font-display tier-foil-title text-base sm:text-lg">
                 {s.conceptsGuideTitle}
               </h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -164,10 +164,10 @@ export function ConceptsSeoCatalog() {
           {concepts.map((concept) => (
             <article
               key={concept.id}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+              className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-sm text-slate-900 dark:text-white">
+                <h3 className="font-display tier-foil-title text-sm">
                   {concept.name}
                 </h3>
                 <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6129E0] dark:bg-purple-950/60 dark:text-purple-300">
@@ -200,18 +200,18 @@ export function SimulatorSeoGuide() {
 
   return (
     <div className="mt-6 space-y-5">
-      <details className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <details className="camis-surface-card p-5 shadow-sm sm:p-6">
         <summary className="cursor-pointer list-none">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+              <h2 className="font-display tier-foil-title text-base sm:text-lg">
                 {s.criteriaTitle}
               </h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {s.criteriaHint}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#0082B8] dark:bg-sky-950/60 dark:text-sky-300">
+            <span className="shrink-0 rounded-full bg-rose-50 px-3 py-1 text-xs font-extrabold text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300">
               {s.criteriaCta}
             </span>
           </div>
@@ -226,7 +226,7 @@ export function SimulatorSeoGuide() {
             <Link
               key={duel.slug}
               href={`/duelo/${duel.slug}`}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition-colors hover:border-[#00A1E0] hover:text-[#0082B8] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition-colors hover:border-[#E11D48] hover:text-[#BE123C] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
             >
               {duel.seoTitle.replace(/ — .+$/, "")}
             </Link>

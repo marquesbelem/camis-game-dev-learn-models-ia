@@ -38,6 +38,9 @@ const pt = {
   "hud.progressAria": "Progresso de XP rumo ao próximo nível",
   "hud.levelUp": "Nível {n} alcançado!",
   "hud.newDuel": "+{n} XP por explorar um novo duelo",
+  "hud.rpgPanel": "Abrir painel RPG",
+  "hud.cursorOn": "Desativar mini-avatares no cursor",
+  "hud.cursorOff": "Ativar mini-avatares no cursor",
   "community.badge": "Projeto Aberto & Gratuito",
   "community.title": "Apoie com qualquer valor via Pix",
   "community.pixDescription":
@@ -97,6 +100,9 @@ const en: Record<TranslationKey, string> = {
   "hud.progressAria": "XP progress toward the next level",
   "hud.levelUp": "Level {n} reached!",
   "hud.newDuel": "+{n} XP for exploring a new duel",
+  "hud.rpgPanel": "Open RPG deck",
+  "hud.cursorOn": "Disable cursor mini-avatars",
+  "hud.cursorOff": "Enable cursor mini-avatars",
   "community.badge": "Open & Free Project",
   "community.title": "Support with any amount via Pix",
   "community.pixDescription":

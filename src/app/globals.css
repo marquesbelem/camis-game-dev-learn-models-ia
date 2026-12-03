@@ -2,36 +2,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Paleta oficial Camis GameDev centrada no Azul #00A1E0 */
-  --color-blue-50: #f0fafe;
-  --color-blue-100: #dff4fc;
-  --color-blue-200: #bce8f9;
-  --color-blue-300: #82d5f5;
-  --color-blue-400: #3ec0ef;
-  --color-blue-500: #0eb0ec;
-  --color-blue-600: #00a1e0;
-  --color-blue-700: #0082b8;
-  --color-blue-800: #036994;
-  --color-blue-900: #08577a;
-  --color-blue-950: #053750;
+  /* Paleta oficial Camis GameDev — Tema 2: Roblox Crimson */
+  --color-blue-50: #fff1f2;
+  --color-blue-100: #ffe4e6;
+  --color-blue-200: #fecdd3;
+  --color-blue-300: #fda4af;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #f43f5e;
+  --color-blue-600: #e11d48;
+  --color-blue-700: #be123c;
+  --color-blue-800: #9f1239;
+  --color-blue-900: #881337;
+  --color-blue-950: #4c0519;
 
-  --color-sky-300: #7dd8f7;
-  --color-sky-400: #29bcf0;
-  --color-sky-500: #00a1e0;
-  --color-sky-950: #053750;
+  --color-sky-300: #fda4af;
+  --color-sky-400: #fb7185;
+  --color-sky-500: #e11d48;
+  --color-sky-950: #4c0519;
 }
 
 :root {
   --bg-primary: #f8fafc;
   --bg-card: #ffffff;
-  --bg-subtle: #f0fafe;
+  --bg-subtle: #fff1f2;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --border-soft: #e2e8f0;
-  --brand-primary: #00a1e0;
-  --brand-neon: #29bcf0;
+
+  /* Tema 2: Roblox Crimson */
+  --accent: #e11d48;
+  --accent-strong: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-rose: #fb7185;
+  --accent-fg: #ffffff;
+
+  --brand-primary: #e11d48;
+  --brand-neon: #fb7185;
   --brand-yellow: #ffa300;
   --brand-purple: #6129e0;
+
+  /* Tokens Cromo-Luminescentes do Tier atual (atualizados via ProgressProvider) */
+  --tier-primary: #c2410c;
+  --tier-secondary: #f59e0b;
+  --tier-tertiary: #fdba74;
+  --tier-spark: #fde047;
+  --tier-glow: rgba(245, 158, 11, 0.28);
+  --tier-glow-strong: rgba(245, 158, 11, 0.52);
+  --io-scale: 1;
 }
 
 :root.dark {
@@ -41,10 +58,10 @@
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --border-soft: #1e293b;
-  --brand-primary: #00a1e0;
-  --brand-neon: #29bcf0;
+  --brand-primary: #fb7185;
+  --brand-neon: #fb7185;
   --brand-yellow: #ffa300;
-  --brand-purple: #6129e0;
+  --brand-purple: #7c3aed;
 }
 
 html,
@@ -71,6 +88,483 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 161, 224, 0.35);
+  background: rgba(225, 29, 72, 0.35);
   border-radius: 9999px;
+}
+
+/* ==========================================================================
+   Palco de Jogo Evolutivo (Game-Stage Background 2.5D)
+   ========================================================================== */
+.camis-stage-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.camis-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(95px);
+  opacity: 0.12;
+  transition: opacity 0.7s ease, background-color 0.7s ease;
+}
+
+html[data-tier="1"] .camis-orb {
+  opacity: 0.16;
+}
+html[data-tier="2"] .camis-orb {
+  opacity: 0.2;
+}
+html[data-tier="3"] .camis-orb {
+  opacity: 0.24;
+}
+html[data-tier="4"] .camis-orb {
+  opacity: 0.28;
+}
+html[data-tier="5"] .camis-orb {
+  opacity: 0.34;
+}
+html.dark[data-tier="4"] .camis-orb,
+html.dark[data-tier="5"] .camis-orb {
+  opacity: 0.42;
+}
+
+.camis-grid-horizon {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -16%;
+  height: 52vh;
+  transform-origin: bottom center;
+  transform: perspective(420px) rotateX(62deg);
+  background-image:
+    linear-gradient(to right, var(--tier-glow) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tier-glow) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, transparent 80%);
+  opacity: 0.26;
+  transition: opacity 0.5s ease;
+}
+
+html[data-tier="1"] .camis-grid-horizon,
+html[data-tier="2"] .camis-grid-horizon {
+  opacity: 0.36;
+  animation: horizonScroll 14s linear infinite;
+}
+
+html[data-tier="3"] .camis-grid-horizon,
+html[data-tier="4"] .camis-grid-horizon,
+html[data-tier="5"] .camis-grid-horizon {
+  opacity: 0.45;
+  animation: horizonScroll 10s linear infinite;
+}
+
+@keyframes horizonScroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 46px;
+  }
+}
+
+/* Clima Âmbar Modo Fogueira Anti-Burnout */
+html[data-campfire="true"] .camis-orb {
+  background: #f59e0b !important;
+  opacity: 0.24 !important;
+}
+
+/* ==========================================================================
+   Camadas Cumulativas dos 6 Tiers (Seção 3.2.2)
+   ========================================================================== */
+.camis-hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Tier 1+ : Triple-Layer Glow + borda gradiente sutil */
+html[data-tier="1"] .camis-hero-card,
+html[data-tier="2"] .camis-hero-card,
+html[data-tier="3"] .camis-hero-card,
+html[data-tier="4"] .camis-hero-card,
+html[data-tier="5"] .camis-hero-card {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+    linear-gradient(
+      135deg,
+      var(--tier-primary),
+      var(--tier-secondary),
+      var(--tier-tertiary)
+    )
+    border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 26px -6px var(--tier-glow);
+}
+
+html.dark[data-tier="1"] .camis-hero-card,
+html.dark[data-tier="2"] .camis-hero-card,
+html.dark[data-tier="3"] .camis-hero-card,
+html.dark[data-tier="4"] .camis-hero-card,
+html.dark[data-tier="5"] .camis-hero-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 32px -6px var(--tier-glow);
+}
+
+/* Tier 2+ : Foil Shimmer em títulos de destaque em TODO o projeto */
+.tier-foil-title {
+  background: linear-gradient(110deg, #9a3412 10%, #e11d48 55%, #b45309 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .tier-foil-title {
+  background: linear-gradient(110deg, #fdba74 10%, #fb7185 55%, #fde047 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-tier="1"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #1d4ed8 10%, #0284c7 50%, #7c3aed 90%);
+  animation: foilShimmer 6s ease-in-out infinite;
+}
+html.dark[data-tier="1"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #93c5fd 10%, #38bdf8 50%, #c4b5fd 90%);
+}
+
+html[data-tier="2"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #b45309 10%, #d97706 45%, #e11d48 90%);
+  animation: foilShimmer 5s ease-in-out infinite;
+}
+html.dark[data-tier="2"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #fde047 10%, #facc15 48%, #fb7185 90%);
+}
+
+html[data-tier="3"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #0e7490 10%, #2563eb 50%, #7c3aed 90%);
+  animation: foilShimmer 4.8s ease-in-out infinite;
+}
+html.dark[data-tier="3"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #67e8f9 10%, #38bdf8 50%, #c084fc 90%);
+}
+
+html[data-tier="4"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #0891b2 10%, #4f46e5 50%, #db2777 90%);
+  animation: foilShimmer 4.4s ease-in-out infinite;
+  filter: drop-shadow(0 1px 6px var(--tier-glow));
+}
+html.dark[data-tier="4"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #67e8f9 10%, #a5b4fc 50%, #f472b6 90%);
+}
+
+html[data-tier="5"] .tier-foil-title {
+  background-image: linear-gradient(
+    110deg,
+    #d97706 0%,
+    #0891b2 25%,
+    #e11d48 50%,
+    #7c3aed 75%,
+    #d97706 100%
+  );
+  animation: foilShimmer 4s ease-in-out infinite;
+  filter: drop-shadow(0 2px 10px var(--tier-glow));
+}
+html.dark[data-tier="5"] .tier-foil-title {
+  background-image: linear-gradient(
+    110deg,
+    #fde047 0%,
+    #22d3ee 25%,
+    #fb7185 50%,
+    #c084fc 75%,
+    #fef08a 100%
+  );
+}
+
+/* Superfícies evolutivas globais por Tier (cards principais do projeto) */
+.camis-surface-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.camis-subcard {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, transform 0.25s ease;
+}
+
+html[data-tier="1"] .camis-surface-card,
+html[data-tier="2"] .camis-surface-card,
+html[data-tier="3"] .camis-surface-card,
+html[data-tier="4"] .camis-surface-card,
+html[data-tier="5"] .camis-surface-card {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+    linear-gradient(
+      135deg,
+      var(--tier-primary),
+      var(--tier-secondary),
+      var(--tier-tertiary)
+    )
+    border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 24px -8px var(--tier-glow);
+}
+
+html.dark[data-tier="1"] .camis-surface-card,
+html.dark[data-tier="2"] .camis-surface-card,
+html.dark[data-tier="3"] .camis-surface-card,
+html.dark[data-tier="4"] .camis-surface-card,
+html.dark[data-tier="5"] .camis-surface-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 28px -8px var(--tier-glow);
+}
+
+/* Emblema VS dinâmico por Tier */
+html[data-tier="2"] .tier-vs-badge,
+html[data-tier="3"] .tier-vs-badge,
+html[data-tier="4"] .tier-vs-badge,
+html[data-tier="5"] .tier-vs-badge {
+  background: linear-gradient(
+    135deg,
+    var(--tier-spark),
+    var(--tier-secondary),
+    var(--tier-tertiary)
+  );
+  box-shadow: 0 0 18px var(--tier-glow-strong);
+}
+
+@keyframes foilShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Tier 3+ : Aurora Header prismático */
+.camis-aurora-strip {
+  display: none;
+}
+
+html[data-tier="3"] .camis-aurora-strip,
+html[data-tier="4"] .camis-aurora-strip,
+html[data-tier="5"] .camis-aurora-strip {
+  display: block;
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--tier-primary),
+    var(--tier-secondary),
+    var(--tier-spark),
+    var(--tier-tertiary),
+    var(--accent)
+  );
+  background-size: 200% 100%;
+  animation: foilShimmer 6s linear infinite;
+}
+
+/* Hover Spotlight Radial Interativo + Diagonal Sheen em TODOS os cards */
+.camis-hero-card::before,
+.camis-surface-card::before,
+.camis-subcard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--tier-glow),
+    transparent 68%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.camis-hero-card:hover::before,
+.camis-surface-card:hover::before,
+.camis-subcard:hover::before {
+  opacity: 0.42;
+}
+
+html[data-tier="0"] .camis-hero-card:hover::before,
+html[data-tier="0"] .camis-surface-card:hover::before,
+html[data-tier="0"] .camis-subcard:hover::before {
+  opacity: 0.25;
+}
+
+html[data-tier="4"] .camis-hero-card:hover::before,
+html[data-tier="4"] .camis-surface-card:hover::before,
+html[data-tier="4"] .camis-subcard:hover::before,
+html[data-tier="5"] .camis-hero-card:hover::before,
+html[data-tier="5"] .camis-surface-card:hover::before,
+html[data-tier="5"] .camis-subcard:hover::before {
+  opacity: 0.6;
+}
+
+html[data-tier="1"] .camis-hero-card:hover,
+html[data-tier="2"] .camis-hero-card:hover,
+html[data-tier="3"] .camis-hero-card:hover,
+html[data-tier="4"] .camis-hero-card:hover,
+html[data-tier="5"] .camis-hero-card:hover,
+html[data-tier="1"] .camis-surface-card:hover,
+html[data-tier="2"] .camis-surface-card:hover,
+html[data-tier="3"] .camis-surface-card:hover,
+html[data-tier="4"] .camis-surface-card:hover,
+html[data-tier="5"] .camis-surface-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 30px -6px var(--tier-glow-strong);
+}
+
+/* Tier 4+ : Feixe diagonal cristalino (Card Sheen) no hover */
+html[data-tier="4"] .camis-hero-card::after,
+html[data-tier="5"] .camis-hero-card::after,
+html[data-tier="4"] .camis-surface-card::after,
+html[data-tier="5"] .camis-surface-card::after,
+html[data-tier="4"] .camis-subcard::after,
+html[data-tier="5"] .camis-subcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.26) 48%,
+    color-mix(in srgb, var(--tier-spark) 22%, transparent) 54%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-tier="4"] .camis-hero-card:hover::after,
+html[data-tier="5"] .camis-hero-card:hover::after,
+html[data-tier="4"] .camis-surface-card:hover::after,
+html[data-tier="5"] .camis-surface-card:hover::after,
+html[data-tier="4"] .camis-subcard:hover::after,
+html[data-tier="5"] .camis-subcard:hover::after {
+  transform: translateX(130%);
+}
+
+/* Tier 5 : Moldura Conic-Gradient rotativa no avatar */
+.avatar-ring-legend {
+  background: conic-gradient(
+    from 0deg,
+    #f59e0b,
+    #22d3ee,
+    #e11d48,
+    #a855f7,
+    #facc15,
+    #f59e0b
+  );
+  animation: spinSlow 6s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Barra de XP Liquid Plasma + Spark Tip */
+.xp-bar-fill {
+  background: linear-gradient(
+    90deg,
+    var(--tier-primary),
+    var(--tier-secondary),
+    var(--tier-tertiary)
+  );
+  background-size: 180% 100%;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-tier="1"] .xp-bar-fill,
+html[data-tier="2"] .xp-bar-fill,
+html[data-tier="3"] .xp-bar-fill,
+html[data-tier="4"] .xp-bar-fill,
+html[data-tier="5"] .xp-bar-fill {
+  animation: foilShimmer 3.2s linear infinite;
+  box-shadow: 0 0 12px var(--tier-glow-strong);
+}
+
+.xp-bar-goal-pulse {
+  animation: goalPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes goalPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+/* Pílulas flutuantes de XP / Crítico / Dano */
+.float-xp-pill {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  animation: floatUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.95);
+  }
+}
+
+/* Guardrail inegociável: prefers-reduced-motion: reduce */
+@media (prefers-reduced-motion: reduce) {
+  .camis-grid-horizon,
+  .tier-foil-title,
+  .camis-aurora-strip,
+  .avatar-ring-legend,
+  .xp-bar-fill,
+  .xp-bar-goal-pulse,
+  .float-xp-pill {
+    animation: none !important;
+  }
+
+  .camis-hero-card::after,
+  .camis-surface-card::after,
+  .camis-subcard::after {
+    display: none !important;
+  }
 }

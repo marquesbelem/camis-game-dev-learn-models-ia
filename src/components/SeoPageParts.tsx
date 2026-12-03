@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { AI_CONCEPTS, getConceptById } from "@/data/conceptsData";
 import { AI_MODELS, getModelById } from "@/data/modelsData";
@@ -9,6 +9,7 @@ import { localizeDuel } from "@/data/seoData.en";
 import { useI18n } from "@/i18n/I18nProvider";
 import { localizeConcept, localizeModel } from "@/i18n/localize";
 import { PAGE_STRINGS } from "@/i18n/seoPageStrings";
+import { useProgress } from "@/gamification/ProgressProvider";
 
 function useDuelContext(slug: string) {
   const { locale } = useI18n();
@@ -39,6 +40,12 @@ function useDuelContext(slug: string) {
 
 export function DuelHeader({ slug }: { slug: string }) {
   const ctx = useDuelContext(slug);
+  const { registerDeepRead } = useProgress();
+
+  useEffect(() => {
+    registerDeepRead(slug);
+  }, [slug, registerDeepRead]);
+
   if (!ctx) return null;
   const { locale, duel, isModels, p1, p2 } = ctx;
   const s = PAGE_STRINGS[locale];
@@ -51,11 +58,11 @@ export function DuelHeader({ slug }: { slug: string }) {
         aria-label="Breadcrumb"
         className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400"
       >
-        <Link href="/" className="hover:text-[#00A1E0]">
+        <Link href="/" className="hover:text-[#E11D48]">
           {s.home}
         </Link>
         <span>/</span>
-        <Link href={parentHref} className="hover:text-[#00A1E0]">
+        <Link href={parentHref} className="hover:text-[#E11D48]">
           {parentLabel}
         </Link>
         <span>/</span>
@@ -64,8 +71,8 @@ export function DuelHeader({ slug }: { slug: string }) {
         </span>
       </nav>
 
-      <header className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-lg text-slate-900 sm:text-2xl dark:text-white">
+      <header className="camis-surface-card p-5 shadow-sm sm:p-6">
+        <h1 className="font-display tier-foil-title text-lg sm:text-2xl">
           {duel.h1}
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300">
@@ -86,8 +93,8 @@ export function DuelAnalysis({ slug }: { slug: string }) {
 
   return (
     <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <article className="rounded-3xl border border-[#00A1E0]/35 bg-white p-5 shadow-sm dark:border-sky-500/30 dark:bg-slate-900">
-        <h2 className="font-display text-base text-[#0082B8] dark:text-sky-300">
+      <article className="camis-surface-card p-5 shadow-sm">
+        <h2 className="font-display tier-foil-title text-base">
           🟦 {s.whenChoose} {p1.name}
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300">
@@ -105,8 +112,8 @@ export function DuelAnalysis({ slug }: { slug: string }) {
         )}
       </article>
 
-      <article className="rounded-3xl border border-[#FFA300]/45 bg-white p-5 shadow-sm dark:border-amber-500/30 dark:bg-slate-900">
-        <h2 className="font-display text-base text-amber-700 dark:text-amber-300">
+      <article className="camis-surface-card p-5 shadow-sm">
+        <h2 className="font-display tier-foil-title text-base">
           🟧 {s.whenChoose} {p2.name}
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300">
@@ -139,8 +146,8 @@ export function DuelRelated({ slug }: { slug: string }) {
     .map((d) => localizeDuel(d, locale));
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="font-display text-base text-slate-900 sm:text-lg dark:text-white">
+    <section className="camis-surface-card p-5 shadow-sm sm:p-6">
+      <h2 className="font-display tier-foil-title text-base sm:text-lg">
         {s.relatedDuels}
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -148,7 +155,7 @@ export function DuelRelated({ slug }: { slug: string }) {
           <Link
             key={item.slug}
             href={`/duelo/${item.slug}`}
-            className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#00A1E0] hover:bg-[#F0FAFE] hover:text-[#0082B8] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
+            className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#E11D48] hover:bg-rose-50 hover:text-[#BE123C] dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
           >
             {item.seoTitle.replace(/ — .+$/, "")}
           </Link>
@@ -162,8 +169,8 @@ export function ConceptsHero() {
   const { locale } = useI18n();
   const s = PAGE_STRINGS[locale];
   return (
-    <div className="mb-4 rounded-3xl border border-purple-200/80 bg-white px-4 py-3.5 shadow-sm sm:px-5 dark:border-purple-900/40 dark:bg-slate-900">
-      <h1 className="font-display text-base text-slate-900 sm:text-xl dark:text-white">
+    <div className="camis-surface-card mb-4 px-4 py-3.5 shadow-sm sm:px-5">
+      <h1 className="font-display tier-foil-title text-base sm:text-xl">
         {s.conceptsHeroTitle}
       </h1>
       <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-300">

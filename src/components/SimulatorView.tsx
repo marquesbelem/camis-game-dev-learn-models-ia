@@ -6,9 +6,12 @@ import { getModelById } from "@/data/modelsData";
 import { useI18n } from "@/i18n/I18nProvider";
 import { localizeModel } from "@/i18n/localize";
 import { SIMULATOR_STRINGS } from "@/i18n/simulatorStrings";
+import { useProgress } from "@/gamification/ProgressProvider";
+import { playTapSfx } from "@/utils/soundEffects";
 
 export function SimulatorView() {
   const { locale } = useI18n();
+  const { registerSimulatorRun } = useProgress();
   const s = SIMULATOR_STRINGS[locale];
   const [complexity, setComplexity] = useState<1 | 2 | 3>(2);
   const [contextNeed, setContextNeed] = useState<"short" | "medium" | "huge">("medium");
@@ -67,19 +70,25 @@ export function SimulatorView() {
     };
   }, [complexity, contextNeed, multimodal, priority, locale, s]);
 
-  const handleTouchControl = (fn: () => void) => {
+  const handleTouchControl = (
+    fn: () => void,
+    sig: string,
+    el?: HTMLElement | null
+  ) => {
+    playTapSfx();
     fn();
+    registerSimulatorRun(sig, el);
   };
 
   return (
     <section className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="camis-surface-card p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white dark:bg-sky-500 dark:text-slate-950">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E11D48] text-white dark:bg-rose-500 dark:text-white">
             <FlaskConical className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-lg text-slate-900 sm:text-xl dark:text-white">
+            <h1 className="font-display tier-foil-title text-lg sm:text-xl">
               {s.title}
             </h1>
             <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
@@ -97,7 +106,7 @@ export function SimulatorView() {
         {/* Controles Interativos Mobile-First */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* 1. Complexidade */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="camis-subcard rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {s.q1}
             </p>
@@ -110,10 +119,16 @@ export function SimulatorView() {
                 <button
                   key={item.v}
                   type="button"
-                  onClick={() => handleTouchControl(() => setComplexity(item.v))}
+                  onClick={(e) =>
+                    handleTouchControl(
+                      () => setComplexity(item.v),
+                      `c:${item.v}|p:${priority}|ctx:${contextNeed}|m:${multimodal}`,
+                      e.currentTarget
+                    )
+                  }
                   className={`min-h-[54px] rounded-2xl p-2 text-center transition-all active:scale-95 ${
                     complexity === item.v
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
+                      ? "bg-[#E11D48] text-white shadow-sm dark:bg-rose-500 dark:text-white"
                       : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                   }`}
                 >
@@ -125,7 +140,7 @@ export function SimulatorView() {
           </div>
 
           {/* 2. Prioridade */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="camis-subcard rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {s.q2}
             </p>
@@ -138,10 +153,16 @@ export function SimulatorView() {
                 <button
                   key={item.v}
                   type="button"
-                  onClick={() => handleTouchControl(() => setPriority(item.v))}
+                  onClick={(e) =>
+                    handleTouchControl(
+                      () => setPriority(item.v),
+                      `c:${complexity}|p:${item.v}|ctx:${contextNeed}|m:${multimodal}`,
+                      e.currentTarget
+                    )
+                  }
                   className={`min-h-[54px] rounded-2xl p-2 text-center transition-all active:scale-95 ${
                     priority === item.v
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
+                      ? "bg-[#E11D48] text-white shadow-sm dark:bg-rose-500 dark:text-white"
                       : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                   }`}
                 >
@@ -153,7 +174,7 @@ export function SimulatorView() {
           </div>
 
           {/* 3. Tamanho do Contexto */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="camis-subcard rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {s.q3}
             </p>
@@ -166,10 +187,16 @@ export function SimulatorView() {
                 <button
                   key={item.v}
                   type="button"
-                  onClick={() => handleTouchControl(() => setContextNeed(item.v))}
+                  onClick={(e) =>
+                    handleTouchControl(
+                      () => setContextNeed(item.v),
+                      `c:${complexity}|p:${priority}|ctx:${item.v}|m:${multimodal}`,
+                      e.currentTarget
+                    )
+                  }
                   className={`min-h-[54px] rounded-2xl p-2 text-center transition-all active:scale-95 ${
                     contextNeed === item.v
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
+                      ? "bg-[#E11D48] text-white shadow-sm dark:bg-rose-500 dark:text-white"
                       : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                   }`}
                 >
@@ -181,7 +208,7 @@ export function SimulatorView() {
           </div>
 
           {/* 4. Tipo de Mídia */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="camis-subcard rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {s.q4}
             </p>
@@ -194,10 +221,16 @@ export function SimulatorView() {
                 <button
                   key={item.v}
                   type="button"
-                  onClick={() => handleTouchControl(() => setMultimodal(item.v))}
+                  onClick={(e) =>
+                    handleTouchControl(
+                      () => setMultimodal(item.v),
+                      `c:${complexity}|p:${priority}|ctx:${contextNeed}|m:${item.v}`,
+                      e.currentTarget
+                    )
+                  }
                   className={`min-h-[54px] rounded-2xl p-2 text-center transition-all active:scale-95 ${
                     multimodal === item.v
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
+                      ? "bg-[#E11D48] text-white shadow-sm dark:bg-rose-500 dark:text-white"
                       : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                   }`}
                 >
@@ -211,9 +244,9 @@ export function SimulatorView() {
       </div>
 
       {/* Resultado da Recomendação */}
-      <div className="space-y-4 rounded-3xl border-2 border-blue-500/30 bg-gradient-to-br from-blue-50 via-white to-amber-50/40 p-5 shadow-md sm:p-6 dark:border-sky-500/30 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
+      <div className="camis-surface-card space-y-4 p-5 shadow-md sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3.5 py-1 text-xs font-extrabold text-white dark:bg-sky-500 dark:text-slate-950">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48] px-3.5 py-1 text-xs font-extrabold text-white dark:bg-rose-500 dark:text-white">
             <Sparkles className="h-3.5 w-3.5" />
             {recommendation.winnerBadge}
           </span>
@@ -221,11 +254,11 @@ export function SimulatorView() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* Card Claude Recomendado */}
-          <div className="rounded-2xl border border-amber-300 bg-white p-4 shadow-xs dark:border-amber-800/60 dark:bg-slate-950/70">
+          <div className="camis-subcard rounded-2xl border border-amber-300 bg-white p-4 shadow-xs dark:border-amber-800/60 dark:bg-slate-950/70">
             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
               {s.optionAnthropic}
             </span>
-            <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
+            <h2 className="font-display tier-foil-title mt-2 text-base">
               {recommendation.claude.name}
             </h2>
             <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
@@ -237,11 +270,11 @@ export function SimulatorView() {
           </div>
 
           {/* Card Gemini API / Série 3 Recomendado */}
-          <div className="rounded-2xl border border-blue-300 bg-white p-4 shadow-xs dark:border-sky-800/60 dark:bg-slate-950/70">
+          <div className="camis-subcard rounded-2xl border border-blue-300 bg-white p-4 shadow-xs dark:border-sky-800/60 dark:bg-slate-950/70">
             <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-blue-800 dark:bg-sky-900/60 dark:text-sky-300">
               {s.optionGemini}
             </span>
-            <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
+            <h2 className="font-display tier-foil-title mt-2 text-base">
               {recommendation.gemini.name}
             </h2>
             <p className="text-xs font-bold text-blue-700 dark:text-sky-300">
@@ -253,11 +286,11 @@ export function SimulatorView() {
           </div>
 
           {/* Card Google Antigravity */}
-          <div className="rounded-2xl border-2 border-sky-400 bg-sky-50/50 p-4 shadow-xs dark:border-sky-600 dark:bg-sky-950/30">
+          <div className="camis-subcard rounded-2xl border-2 border-sky-400 bg-sky-50/50 p-4 shadow-xs dark:border-sky-600 dark:bg-sky-950/30">
             <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white dark:bg-sky-400 dark:text-slate-950">
               {s.optionAntigravity}
             </span>
-            <h2 className="font-display mt-2 text-base text-slate-900 dark:text-white">
+            <h2 className="font-display tier-foil-title mt-2 text-base">
               {recommendation.antigravity.name}
             </h2>
             <p className="text-xs font-bold text-blue-700 dark:text-sky-300">
@@ -270,7 +303,7 @@ export function SimulatorView() {
         </div>
 
         <div className="flex items-start gap-2.5 rounded-2xl bg-white/90 p-4 text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900/80 dark:text-slate-300 dark:ring-slate-800">
-          <Zap className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400" />
+          <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48] dark:text-rose-400" />
           <p>
             <strong>{s.architectureOpinion}</strong> {recommendation.architectureTip}
           </p>

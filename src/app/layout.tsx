@@ -1,33 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Bungee, JetBrains_Mono, Raleway } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { HeaderHUD } from "@/components/HeaderHUD";
 import { BottomNav } from "@/components/BottomNav";
 import { FooterSignature } from "@/components/FooterSignature";
+import { GameStageBackground } from "@/components/GameStageBackground";
+import { GamificationDeck } from "@/components/GamificationDeck";
+import { GamificationOverlays } from "@/components/GamificationOverlays";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { ProgressProvider } from "@/gamification/ProgressProvider";
 import { SITE_CONFIG } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next"
 
-const bungee = Bungee({
+const bungee = localFont({
+  src: "./fonts/Bungee-Regular.ttf",
   weight: "400",
-  subsets: ["latin"],
   variable: "--font-bungee",
   display: "swap",
 });
 
-const raleway = Raleway({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const raleway = localFont({
+  src: "./fonts/Raleway-VariableFont_wght.ttf",
+  weight: "100 900",
   variable: "--font-raleway",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -109,7 +105,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#00A1E0" },
+    { media: "(prefers-color-scheme: light)", color: "#E11D48" },
     { media: "(prefers-color-scheme: dark)", color: "#020617" },
   ],
 };
@@ -122,7 +118,7 @@ const jsonLd = {
       "@id": `${SITE_CONFIG.url}/#organization`,
       name: SITE_CONFIG.author.name,
       url: SITE_CONFIG.author.url,
-      logo: `${SITE_CONFIG.url}/brand/logo-amarelo-azul.png`,
+      logo: `${SITE_CONFIG.url}/brand/logo-preto.png`,
     },
     {
       "@type": "WebApplication",
@@ -168,10 +164,10 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${bungee.variable} ${raleway.variable} ${jetbrainsMono.variable}`}
+      className={`${bungee.variable} ${raleway.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen antialiased selection:bg-[#00A1E0]/20 selection:text-[#0082B8] dark:selection:text-sky-300">
+      <body className="min-h-screen antialiased selection:bg-rose-500/20 selection:text-[#BE123C] dark:selection:text-rose-300">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -179,14 +175,17 @@ export default function RootLayout({
         <ThemeProvider>
           <I18nProvider>
             <ProgressProvider>
-              <div className="flex min-h-screen flex-col">
+              <GameStageBackground />
+              <div className="relative z-10 flex min-h-screen flex-col">
                 <HeaderHUD />
                 <BottomNav />
+                <GamificationDeck />
                 <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
                   {children}
                 </main>
                 <FooterSignature />
               </div>
+              <GamificationOverlays />
             </ProgressProvider>
           </I18nProvider>
         </ThemeProvider>

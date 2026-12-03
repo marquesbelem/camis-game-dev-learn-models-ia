@@ -40,10 +40,12 @@ Entenda de forma cristalina quando escolher cada modelo nos dois ecossistemas:
   - 14 comparativos curados de Modelos + 5 de Conceitos pré-renderizados via SSG com veredito direto, Arena interativa pré-carregada, análise editorial lado a lado (*Quando escolher P1 vs P2*), breadcrumbs navegáveis, FAQ específico e card Open Graph `1200x630` exclusivo por duelo.
 - **Simulador — "Qual Modelo Usar?" (`/simulador`):**
   - Ajuste complexidade, tamanho de contexto, multimodalidade e prioridade para receber recomendação tripla em tempo real (**Claude**, **Gemini API** e **Google Antigravity**), acompanhada de guia de critérios arquiteturais e FAQ.
-- **Apoie & Livro Recomendado (`/apoie`):**
-  - Chave Pix com cópia em 1 toque e curadoria de livro técnico de Engenharia de IA (`rel="sponsored noopener noreferrer"`).
-- **Experiência & Persistência:**
-  - Controle de efeitos sonoros no cabeçalho, Tema Claro padrão com alternância Dark Mode, visual arredondado mobile-first (`360px+`) e preferências salvas no `localStorage` (últimos duelos, nível de esforço e tema).
+- **Apoie & Livro Recomendado (`/apoie` + Card Compacto no Rodapé):**
+  - Card compacto de apoio via Pix (`camisgamedev@gmail.com`) com cópia em 1 toque e agradecimento do mascote posicionado antes do rodapé oficial, além da página `/apoie` com curadoria de livro técnico de Engenharia de IA (`rel="sponsored noopener noreferrer"`).
+- **Motor de Gamificação Camis GameDev (Troféu Vivo & Everyday RPG):**
+  - **Identidade Tema 2 (Roblox Crimson `#E11D48`)** com Tema Claro padrão, toggle Dark Mode, suporte bilíngue (`PT | EN`) e efeitos sonoros (Kit Suave opt-in, desligado por padrão).
+  - **6 Tiers Evolutivos (Curva Rápida: Bronze `0` → Prata `50` → Ouro `150` → Platina `350` → Diamante `750` → Lendário `1.500+ XP` + Estrelas de Prestígio)** com tipografia *Foil Shimmer* e superfícies dinâmicas aplicadas em todo o projeto, além de **8 Conquistas** em **4 slots cosméticos automáticos** (Título, Aura, Selo de Canto e Celebração) e cerimônia de Tier-Up.
+  - **Gameplay & Retenção:** **Combo (`1.0x–1.5x`)**, **Meta Diária (`75%`/`100%`) + Crítico `2x` + Missões c/ `🎲 Reroll` + 3 Cartas Douradas**, **Mascote Vivo Contextual + Modo Fogueira Anti-Burnout** e **Ímã de Gemas `.io` + Mini-Avatares no cursor + Modo Horda 35s** (`.io` × *Vampire Survivors*).
 
 ---
 
