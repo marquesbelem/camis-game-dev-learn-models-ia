@@ -178,8 +178,8 @@ export default function RootLayout({
               <GameStageBackground />
               <div className="relative z-10 flex min-h-screen flex-col">
                 <HeaderHUD />
-                <BottomNav />
                 <GamificationDeck />
+                <BottomNav />
                 <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
                   {children}
                 </main>

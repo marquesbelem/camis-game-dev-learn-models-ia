@@ -149,12 +149,20 @@ export function EvolvingAvatar({
   size = "lg",
   onClick,
   ariaLabel,
+  title,
+  ariaExpanded,
+  ariaControls,
+  isActive = false,
 }: {
   tierIndex: number;
   hasAura?: boolean;
   size?: "sm" | "md" | "lg";
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
+  title?: string;
+  ariaExpanded?: boolean;
+  ariaControls?: string;
+  isActive?: boolean;
 }) {
   const { theme, mounted } = useTheme();
   const safeTier = Math.max(0, Math.min(5, tierIndex));
@@ -242,7 +250,14 @@ export function EvolvingAvatar({
         type="button"
         onClick={onClick}
         aria-label={ariaLabel}
-        className="group relative shrink-0 rounded-full transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E11D48]"
+        title={title}
+        aria-expanded={ariaExpanded}
+        aria-controls={ariaControls}
+        className={`group relative shrink-0 cursor-pointer rounded-full transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E11D48] ${
+          isActive
+            ? "ring-2 ring-[#E11D48] ring-offset-2 ring-offset-white dark:ring-rose-400 dark:ring-offset-slate-950"
+            : ""
+        }`}
       >
         {content}
       </button>

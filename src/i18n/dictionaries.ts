@@ -41,6 +41,8 @@ const pt = {
   "hud.rpgPanel": "Abrir painel RPG",
   "hud.cursorOn": "Desativar mini-avatares no cursor",
   "hud.cursorOff": "Ativar mini-avatares no cursor",
+  "hud.showAvatarCard": "Mostrar card do avatar",
+  "hud.hideAvatarCard": "Ocultar card do avatar",
   "community.badge": "Projeto Aberto & Gratuito",
   "community.title": "Apoie com qualquer valor via Pix",
   "community.pixDescription":
@@ -103,6 +105,8 @@ const en: Record<TranslationKey, string> = {
   "hud.rpgPanel": "Open RPG deck",
   "hud.cursorOn": "Disable cursor mini-avatars",
   "hud.cursorOff": "Enable cursor mini-avatars",
+  "hud.showAvatarCard": "Show avatar card",
+  "hud.hideAvatarCard": "Hide avatar card",
   "community.badge": "Open & Free Project",
   "community.title": "Support via Pix (Brazil)",
   "community.pixDescription":

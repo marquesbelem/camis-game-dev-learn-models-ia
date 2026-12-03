@@ -9,6 +9,7 @@ import {
   Sparkles,
   Target,
   Trophy,
+  X,
 } from "lucide-react";
 import {
   ACHIEVEMENTS,
@@ -52,11 +53,13 @@ export function GamificationDeck() {
   );
   const buffPowerPct = Math.min(60, p.tierIndex * 10 + p.actions * 4);
 
+  if (!p.deckOpen) return null;
+
   return (
     <section
       id="camis-rpg-deck"
       aria-label={ft("deckKicker")}
-      className="relative z-10 mx-auto mt-4 w-full max-w-5xl px-3 sm:px-6"
+      className="relative z-10 mx-auto mt-4 w-full max-w-5xl scroll-mt-20 px-3 sm:px-6"
     >
       <div className="camis-hero-card shadow-sm">
         <div className="camis-aurora-strip" aria-hidden="true" />
@@ -206,6 +209,16 @@ export function GamificationDeck() {
                       {ft("deckExpand")}
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => p.setDeckOpen(false)}
+                  aria-label={ft("deckClose")}
+                  title={ft("deckClose")}
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-rose-100 hover:text-[#BE123C] dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-rose-300"
+                >
+                  <X className="h-3 w-3" />
                 </button>
               </div>
             </div>

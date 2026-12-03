@@ -24,6 +24,9 @@ export function HeaderHUD() {
     lastEvent,
     cursorFx,
     toggleCursorFx,
+    bestBySlot,
+    deckOpen,
+    setDeckOpen,
     setDeckExpanded,
   } = useProgress();
   // Efeitos sonoros: opt-in, desligado por padrão
@@ -46,10 +49,25 @@ export function HeaderHUD() {
     playSfx("clique");
   };
 
+  const handleToggleAvatarCard = () => {
+    const next = !deckOpen;
+    setDeckOpen(next);
+    if (next && typeof window !== "undefined" && window.scrollY > 80) {
+      requestAnimationFrame(() => {
+        document
+          .getElementById("camis-rpg-deck")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
+
   const handleFocusDeck = () => {
+    setDeckOpen(true, true);
     setDeckExpanded(true);
-    const el = document.getElementById("camis-rpg-deck");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("camis-rpg-deck");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const iconBtn =
@@ -58,18 +76,33 @@ export function HeaderHUD() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-950/85">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-        {/* Marca Camis GameDev */}
-        <Link href="/" className="flex items-center gap-2.5 py-1">
-          <EvolvingAvatar tierIndex={tierIndex} size="sm" />
-          <div className="leading-tight">
+        {/* Marca Camis GameDev + Avatar clicável */}
+        <div className="flex items-center gap-2.5 py-1">
+          <EvolvingAvatar
+            tierIndex={tierIndex}
+            hasAura={Boolean(bestBySlot.aura)}
+            size="sm"
+            onClick={handleToggleAvatarCard}
+            ariaLabel={
+              deckOpen ? t("hud.hideAvatarCard") : t("hud.showAvatarCard")
+            }
+            title={deckOpen ? t("hud.hideAvatarCard") : t("hud.showAvatarCard")}
+            ariaExpanded={deckOpen}
+            ariaControls="camis-rpg-deck"
+            isActive={deckOpen}
+          />
+          <Link
+            href="/"
+            className="leading-tight transition-opacity hover:opacity-85"
+          >
             <span className="font-display tier-foil-title block text-xs tracking-wide sm:text-sm">
               {t("brand.name")}
             </span>
             <span className="hidden text-[11px] font-semibold text-slate-500 sm:block dark:text-slate-400">
               {t("header.tagline")}
             </span>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* HUD de gamificação: nível, XP, tier e sequência */}

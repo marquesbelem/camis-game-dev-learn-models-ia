@@ -93,6 +93,7 @@ export interface ProgressContextValue {
   daily100Done: boolean;
   cursorFx: boolean;
   deckExpanded: boolean;
+  deckOpen: boolean;
   mascotMsgKey: string;
   mascotMsgVars: Record<string, string | number>;
   quests: QuestProgressItem[];
@@ -129,6 +130,8 @@ export interface ProgressContextValue {
   triggerPixThanks: () => void;
   toggleCursorFx: () => void;
   setDeckExpanded: (expanded: boolean) => void;
+  setDeckOpen: (open: boolean, silent?: boolean) => void;
+  toggleDeckOpen: () => void;
   openMysteryCards: () => void;
   closeMysteryCards: () => void;
   openHordeModal: () => void;
@@ -227,6 +230,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<StoredProgress>(EMPTY_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [deckOpen, setDeckOpenState] = useState(false);
   const [tierUpModal, setTierUpModal] = useState<TierUpInfo | null>(null);
   const [mysteryCardsOpen, setMysteryCardsOpen] = useState(false);
   const [hordeOpen, setHordeOpen] = useState(false);
@@ -765,6 +769,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, deckExpanded: expanded }));
   }, []);
 
+  const setDeckOpen = useCallback((open: boolean, silent = false) => {
+    if (!silent) playSfx("clique");
+    setDeckOpenState(open);
+  }, []);
+
+  const toggleDeckOpen = useCallback(() => {
+    playSfx("clique");
+    setDeckOpenState((prev) => !prev);
+  }, []);
+
   const closeTierUpModal = useCallback(() => {
     playSfx("clique");
     setTierUpModal(null);
@@ -813,6 +827,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       daily100Done: state.daily100Done,
       cursorFx: state.cursorFx,
       deckExpanded: state.deckExpanded,
+      deckOpen,
       mascotMsgKey: state.mascotMsgKey,
       mascotMsgVars: state.mascotMsgVars,
       quests: state.quests,
@@ -838,6 +853,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       triggerPixThanks,
       toggleCursorFx,
       setDeckExpanded,
+      setDeckOpen,
+      toggleDeckOpen,
       openMysteryCards: () => setMysteryCardsOpen(true),
       closeMysteryCards: () => setMysteryCardsOpen(false),
       openHordeModal: () => setHordeOpen(true),
@@ -847,6 +864,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     };
   }, [
     state,
+    deckOpen,
     cosmetics,
     tierUpModal,
     mysteryCardsOpen,
@@ -865,6 +883,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     triggerPixThanks,
     toggleCursorFx,
     setDeckExpanded,
+    setDeckOpen,
+    toggleDeckOpen,
     closeTierUpModal,
     notifyToast,
   ]);
