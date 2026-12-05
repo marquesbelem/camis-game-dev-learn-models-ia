@@ -53,14 +53,35 @@ export const GAMIFICATION_STRINGS: Record<Locale, Record<string, string>> = {
 
     tiersTitle: "Trilha dos 6 Tiers (Curva Rápida)",
     tiersSub:
-      "Cada tier eleva as letras, bordas e brilho em todo o projeto.",
+      "Clique em qualquer tier desbloqueado para usar o visual dele (pausa o XP até selecionar seu último tier desbloqueado).",
     tierCurrent: "Tier Atual",
     tierUnlocked: "Desbloqueado",
     tierLocked: "Bloqueado · {xp} XP",
+    tierEquippedLocked: "🔒 Visual Ativo",
+    tierSelectToUnlockXp: "🔓 Retomar XP",
+    tierUseLook: "👁️ Usar visual",
+    xpPausedBadge: "🔒 XP Pausado",
+    xpLockedBarTxt: "🔒 XP pausado ({cur}) · Selecione {max}",
+    xpLockedBanner:
+      "🔒 Evolução de XP bloqueada no visual {cur}. Clique no card {max} para voltar a evoluir.",
+    resumeMaxTierBtn: "🔓 Ativar {tier}",
+    toastTierPinned:
+      "🎨 Visual {tier} ativado! XP bloqueado até selecionar {maxTier}.",
+    toastTierResumed:
+      "🔓 Tier {tier} selecionado! Evolução de XP liberada.",
+    toastXpBlocked:
+      "🔒 XP bloqueado! Na Trilha dos 6 Tiers, selecione {maxTier} para voltar a ganhar XP.",
+    toastTierLockedNeedXp:
+      "🔒 Alcance {xp} XP para desbloquear o tier {tier}.",
+    m_tierPinned:
+      "Visual {tier} ativado! Seu XP fica pausado até você selecionar {maxTier}.",
+    m_tierResumed:
+      "De volta ao tier {tier}! Evolução de XP liberada!",
     achsTitle: "Conquistas & 4 Slots Cosméticos",
     achsSub:
-      "Conquistas equipam automaticamente Título, Aura Orbital, Selo de Canto e Celebração.",
+      "Toque em qualquer conquista desbloqueada para ativar ou desativar seu efeito na interface.",
     achCounterTxt: "{n}/{total} desbloqueadas",
+    achActiveCountTxt: "{n} efeito(s) ativo(s)",
     slot_title: "Slot: Título Honorífico",
     slot_aura: "Slot: Aura Orbital",
     slot_crest: "Slot: Selo de Canto",
@@ -84,10 +105,15 @@ export const GAMIFICATION_STRINGS: Record<Locale, Record<string, string>> = {
     title_firstStep: "Explorador de IA",
     title_missionHunter: "Estrategista LLM",
     statusActive: "Ativo na UI",
+    statusToggleOff: "✓ Ativo · Toque p/ desativar",
+    statusToggleOn: "○ Desativado · Toque p/ ativar",
     statusLocked: "Progresso: {cur}/{goal}",
 
     toastTierUp: "Subiu para o Tier {tier}!",
     toastAch: "Conquista desbloqueada: {name}",
+    toastAchEnabled: "✨ Efeito ativado: {name}",
+    toastAchDisabled: "💤 Efeito desativado: {name}",
+    toastAchStillLocked: "🔒 Conquista bloqueada: {desc}",
     toastCrit: "💥 ACERTO CRÍTICO 2x!",
     toastDaily75: "🔥 75% do dia! Streak garantido sem culpa.",
     toastDaily100: "🏆 100% do dia! +1 Carga de Fogueira e 3 Cartas!",
@@ -227,14 +253,35 @@ export const GAMIFICATION_STRINGS: Record<Locale, Record<string, string>> = {
 
     tiersTitle: "6-Tier Track (Fast Curve)",
     tiersSub:
-      "Each tier elevates typography, borders and glow across the entire app.",
+      "Click any unlocked tier to equip its look (pauses XP until you select your highest unlocked tier).",
     tierCurrent: "Current Tier",
     tierUnlocked: "Unlocked",
     tierLocked: "Locked · {xp} XP",
+    tierEquippedLocked: "🔒 Active Look",
+    tierSelectToUnlockXp: "🔓 Resume XP",
+    tierUseLook: "👁️ Equip look",
+    xpPausedBadge: "🔒 XP Paused",
+    xpLockedBarTxt: "🔒 XP paused ({cur}) · Select {max}",
+    xpLockedBanner:
+      "🔒 XP progression is locked on the {cur} look. Click the {max} card to resume leveling.",
+    resumeMaxTierBtn: "🔓 Select {tier}",
+    toastTierPinned:
+      "🎨 {tier} look active! XP locked until you select {maxTier}.",
+    toastTierResumed:
+      "🔓 {tier} tier selected! XP progression unlocked.",
+    toastXpBlocked:
+      "🔒 XP locked! In the 6-Tier Track, select {maxTier} to earn XP again.",
+    toastTierLockedNeedXp:
+      "🔒 Reach {xp} XP to unlock {tier} tier.",
+    m_tierPinned:
+      "{tier} look active! Your XP stays paused until you select {maxTier}.",
+    m_tierResumed:
+      "Back to {tier} tier! XP progression unlocked!",
     achsTitle: "Achievements & 4 Cosmetic Slots",
     achsSub:
-      "Achievements auto-equip Title, Orbital Aura, Card Crest and Special Celebration.",
+      "Tap any unlocked achievement to toggle its cosmetic effect on or off in the UI.",
     achCounterTxt: "{n}/{total} unlocked",
+    achActiveCountTxt: "{n} active effect(s)",
     slot_title: "Slot: Honorific Title",
     slot_aura: "Slot: Orbital Aura",
     slot_crest: "Slot: Card Crest",
@@ -258,10 +305,15 @@ export const GAMIFICATION_STRINGS: Record<Locale, Record<string, string>> = {
     title_firstStep: "AI Explorer",
     title_missionHunter: "LLM Strategist",
     statusActive: "Active in UI",
+    statusToggleOff: "✓ Active · Tap to disable",
+    statusToggleOn: "○ Disabled · Tap to enable",
     statusLocked: "Progress: {cur}/{goal}",
 
     toastTierUp: "Promoted to {tier} Tier!",
     toastAch: "Achievement unlocked: {name}",
+    toastAchEnabled: "✨ Effect enabled: {name}",
+    toastAchDisabled: "💤 Effect disabled: {name}",
+    toastAchStillLocked: "🔒 Locked achievement: {desc}",
     toastCrit: "💥 CRITICAL HIT 2x!",
     toastDaily75: "🔥 75% of the day! Streak secured guilt-free.",
     toastDaily100: "🏆 100% of the day! +1 Campfire Charge & 3 Cards!",

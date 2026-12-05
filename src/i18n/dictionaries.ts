@@ -28,9 +28,13 @@ const pt = {
   "footer.logoAlt": "Logotipo Camis GameDev",
   "footer.support": "💛 Apoiar com Pix ou Livro Recomendado",
   "footer.developedBy": "Desenvolvido por",
-  "home.title": "Comparador de Modelos de IA: Claude vs. Gemini & Antigravity",
+  "home.title": "⚔️ Arena IA: Claude vs. Gemini & Antigravity",
   "home.subtitle":
     "Compare velocidade, raciocínio, economia, multimodalidade e níveis de esforço (Low a Extra) para escolher o modelo ideal em segundos.",
+  "home.quickGuideBtn": "ℹ️ Como funciona",
+  "home.quickGuideTitle": "Guia Rápido da Arena de Modelos",
+  "home.quickGuideBullets":
+    "Troque os dois lutadores a qualquer momento para comparar barras em tempo real.|Ajuste o medidor Antigravity Thinking (Low a Extra) para ver o impacto em velocidade, raciocínio e cota.|Clique em qualquer card ou botão 📋 Ficha para abrir os detalhes e exemplos reais.",
   "hud.level": "Nível",
   "hud.xp": "XP",
   "hud.streak": "Sequência",
@@ -39,6 +43,7 @@ const pt = {
   "hud.levelUp": "Nível {n} alcançado!",
   "hud.newDuel": "+{n} XP por explorar um novo duelo",
   "hud.rpgPanel": "Abrir painel RPG",
+  "hud.xpPaused": "XP bloqueado · Clique para abrir os Tiers",
   "hud.cursorOn": "Desativar mini-avatares no cursor",
   "hud.cursorOff": "Ativar mini-avatares no cursor",
   "hud.showAvatarCard": "Mostrar card do avatar",
@@ -47,6 +52,11 @@ const pt = {
   "community.title": "Apoie com qualquer valor via Pix",
   "community.pixDescription":
     "Esta plataforma é 100% gratuita, aberta e sem anúncios invasivos (apoiar é voluntário e não concede XP ou vantagens no jogo). Se ela te ajudou a entender melhor IA e escolher seus modelos, considere apoiar com um café via Pix!",
+  "community.pixShort":
+    "100% gratuito, aberto e sem anúncios (zero vantagens pagas no jogo).",
+  "community.moreDetailsBtn": "📋 Mais detalhes",
+  "community.bookHighlightsBtn": "📖 Ver tópicos e resumo do livro",
+  "community.closeModal": "Fechar",
   "community.keyLabel": "Chave ({type})",
   "community.keyType": "E-mail",
   "community.copied": "✓ Chave Pix copiada!",
@@ -92,9 +102,13 @@ const en: Record<TranslationKey, string> = {
   "footer.logoAlt": "Camis GameDev logo",
   "footer.support": "💛 Support via Pix or Recommended Book",
   "footer.developedBy": "Developed by",
-  "home.title": "AI Model Comparator: Claude vs. Gemini & Antigravity",
+  "home.title": "⚔️ AI Arena: Claude vs. Gemini & Antigravity",
   "home.subtitle":
     "Compare speed, reasoning, cost efficiency, multimodality and effort levels (Low to Extra) to pick the right model in seconds.",
+  "home.quickGuideBtn": "ℹ️ How it works",
+  "home.quickGuideTitle": "Models Arena Quick Guide",
+  "home.quickGuideBullets":
+    "Swap either fighter anytime to compare stat bars in real time.|Adjust the Antigravity Thinking meter (Low to Extra) to see its effect on speed, depth and quota.|Click any fighter card or 📋 Specs button to open full details and real dev examples.",
   "hud.level": "Level",
   "hud.xp": "XP",
   "hud.streak": "Streak",
@@ -103,6 +117,7 @@ const en: Record<TranslationKey, string> = {
   "hud.levelUp": "Level {n} reached!",
   "hud.newDuel": "+{n} XP for exploring a new duel",
   "hud.rpgPanel": "Open RPG deck",
+  "hud.xpPaused": "XP locked · Click to open Tiers",
   "hud.cursorOn": "Disable cursor mini-avatars",
   "hud.cursorOff": "Enable cursor mini-avatars",
   "hud.showAvatarCard": "Show avatar card",
@@ -111,6 +126,11 @@ const en: Record<TranslationKey, string> = {
   "community.title": "Support via Pix (Brazil)",
   "community.pixDescription":
     "This platform is 100% free, open and ad-free (supporting is voluntary and grants no XP or in-game perks). If it helped you understand AI better and choose your models, consider buying me a coffee via Pix!",
+  "community.pixShort":
+    "100% free, open and ad-free (zero paid perks in the game).",
+  "community.moreDetailsBtn": "📋 More details",
+  "community.bookHighlightsBtn": "📖 See book topics & summary",
+  "community.closeModal": "Close",
   "community.keyLabel": "Key ({type})",
   "community.keyType": "E-mail",
   "community.copied": "✓ Pix key copied!",

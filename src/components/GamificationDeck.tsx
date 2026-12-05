@@ -80,7 +80,7 @@ export function GamificationDeck() {
             <div className="flex items-center gap-3">
               <EvolvingAvatar
                 tierIndex={p.tierIndex}
-                hasAura={Boolean(p.bestBySlot.aura)}
+                auraRank={p.bestBySlot.aura?.rank ?? 0}
                 size="md"
                 onClick={(e) => p.petMascot(e.currentTarget)}
                 ariaLabel={ft(p.mascotMsgKey, p.mascotMsgVars)}
@@ -94,6 +94,11 @@ export function GamificationDeck() {
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                     {p.xp} XP
                   </span>
+                  {p.isXpLocked && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                      {ft("xpPausedBadge")}
+                    </span>
+                  )}
                   {p.prestigeStars > 0 && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
                       ★ {p.prestigeStars}
@@ -118,16 +123,27 @@ export function GamificationDeck() {
                 <div className="flex-1">
                   <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     <span>
-                      {nextTier
-                        ? ft("xpNextTxt", {
-                            n: remainingToNext,
-                            tier: ft(`tier_${nextTier.id}`),
+                      {p.isXpLocked
+                        ? ft("xpLockedBarTxt", {
+                            cur: ft(`tier_${curTier.id}`),
+                            max: ft(
+                              `tier_${TIERS[p.unlockedTierIndex].id}`
+                            ),
                           })
-                        : ft("xpPrestigeTxt", { n: remainingToNext })}
+                        : nextTier
+                          ? ft("xpNextTxt", {
+                              n: remainingToNext,
+                              tier: ft(`tier_${nextTier.id}`),
+                            })
+                          : ft("xpPrestigeTxt", { n: remainingToNext })}
                     </span>
                     <span className="tabular-nums">{tierPct}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                  <div
+                    className={`h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 ${
+                      p.isXpLocked ? "opacity-55" : ""
+                    }`}
+                  >
                     <div
                       className={`xp-bar-fill h-full rounded-full ${
                         tierPct >= 75 ? "xp-bar-goal-pulse" : ""
@@ -387,19 +403,51 @@ export function GamificationDeck() {
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {ft("tiersSub")}
                     </p>
+                    {p.isXpLocked && (
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs dark:border-amber-700/60 dark:bg-amber-950/35">
+                        <span className="font-bold text-amber-900 dark:text-amber-200">
+                          {ft("xpLockedBanner", {
+                            cur: ft(`tier_${curTier.id}`),
+                            max: ft(
+                              `tier_${TIERS[p.unlockedTierIndex].id}`
+                            ),
+                          })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => p.selectTier(p.unlockedTierIndex)}
+                          className="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-95"
+                        >
+                          {ft("resumeMaxTierBtn", {
+                            tier: ft(
+                              `tier_${TIERS[p.unlockedTierIndex].id}`
+                            ),
+                          })}
+                        </button>
+                      </div>
+                    )}
                     <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
                       {TIERS.map((tier) => {
-                        const unlocked = p.xp >= tier.xp;
+                        const unlocked = tier.index <= p.unlockedTierIndex;
                         const isCur = p.tierIndex === tier.index;
+                        const isMaxUnlocked =
+                          tier.index === p.unlockedTierIndex;
                         return (
-                          <div
+                          <button
                             key={tier.id}
-                            className={`flex flex-col items-center rounded-2xl border p-2.5 text-center transition-all ${
-                              isCur
-                                ? "border-[#E11D48] bg-rose-50/70 shadow-sm dark:border-rose-400 dark:bg-rose-950/40"
-                                : unlocked
-                                  ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                                  : "border-slate-200/70 bg-slate-50 opacity-60 grayscale dark:border-slate-800 dark:bg-slate-950"
+                            type="button"
+                            onClick={() => p.selectTier(tier.index)}
+                            aria-pressed={isCur}
+                            className={`flex flex-col items-center rounded-2xl border p-2.5 text-center transition-all active:scale-95 ${
+                              isCur && p.isXpLocked
+                                ? "border-amber-500 bg-amber-50/80 shadow-sm ring-2 ring-amber-400/40 dark:border-amber-400 dark:bg-amber-950/40"
+                                : isCur
+                                  ? "border-[#E11D48] bg-rose-50/70 shadow-sm dark:border-rose-400 dark:bg-rose-950/40"
+                                  : isMaxUnlocked && p.isXpLocked
+                                    ? "border-emerald-500 bg-emerald-50/70 shadow-sm ring-2 ring-emerald-400/40 hover:bg-emerald-100/80 dark:border-emerald-400 dark:bg-emerald-950/35"
+                                    : unlocked
+                                      ? "border-slate-200 bg-white hover:border-[#E11D48]/60 hover:bg-rose-50/30 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-rose-400/50"
+                                      : "border-slate-200/70 bg-slate-50 opacity-60 grayscale dark:border-slate-800 dark:bg-slate-950"
                             }`}
                           >
                             <MascotSvg
@@ -410,14 +458,26 @@ export function GamificationDeck() {
                             <strong className="mt-1 text-xs font-extrabold text-slate-900 dark:text-white">
                               {ft(`tier_${tier.id}`)}
                             </strong>
-                            <span className="mt-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                              {isCur
-                                ? ft("tierCurrent")
-                                : unlocked
-                                  ? ft("tierUnlocked")
-                                  : ft("tierLocked", { xp: tier.xp })}
+                            <span
+                              className={`mt-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                isCur && p.isXpLocked
+                                  ? "bg-amber-200 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200"
+                                  : isMaxUnlocked && p.isXpLocked
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                              }`}
+                            >
+                              {isCur && p.isXpLocked
+                                ? ft("tierEquippedLocked")
+                                : isCur
+                                  ? ft("tierCurrent")
+                                  : isMaxUnlocked && p.isXpLocked
+                                    ? ft("tierSelectToUnlockXp")
+                                    : unlocked
+                                      ? ft("tierUseLook")
+                                      : ft("tierLocked", { xp: tier.xp })}
                             </span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -426,15 +486,27 @@ export function GamificationDeck() {
                   {/* Conquistas */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display tier-foil-title text-sm">
-                        {ft("achsTitle")}
-                      </h3>
-                      <span className="rounded-full bg-rose-50 px-3 py-0.5 text-[11px] font-extrabold text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300">
-                        {ft("achCounterTxt", {
-                          n: p.unlockedAchievements.length,
-                          total: ACHIEVEMENTS.length,
-                        })}
-                      </span>
+                      <div>
+                        <h3 className="font-display tier-foil-title text-sm">
+                          {ft("achsTitle")}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {ft("achsSub")}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                          {ft("achActiveCountTxt", {
+                            n: p.activeAchievementIds.length,
+                          })}
+                        </span>
+                        <span className="rounded-full bg-rose-50 px-3 py-0.5 text-[11px] font-extrabold text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300">
+                          {ft("achCounterTxt", {
+                            n: p.unlockedAchievements.length,
+                            total: ACHIEVEMENTS.length,
+                          })}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -448,39 +520,61 @@ export function GamificationDeck() {
                                 ? p.actions
                                 : p.discovered;
                         const unlocked = curVal >= ach.goal;
+                        const isActive =
+                          unlocked && p.activeAchievementIds.includes(ach.id);
                         return (
-                          <div
+                          <button
                             key={ach.id}
-                            className={`rounded-2xl border p-2.5 transition-all ${
-                              unlocked
-                                ? "border-amber-300 bg-gradient-to-br from-amber-50/70 to-white shadow-sm dark:border-amber-600/50 dark:from-slate-900 dark:to-slate-950"
-                                : "border-slate-200 bg-slate-50 opacity-75 grayscale dark:border-slate-800 dark:bg-slate-950"
+                            type="button"
+                            onClick={() => p.toggleAchievement(ach.id)}
+                            aria-pressed={unlocked ? isActive : undefined}
+                            className={`flex flex-col justify-between rounded-2xl border p-2.5 text-left transition-all active:scale-95 ${
+                              isActive
+                                ? "border-amber-300 bg-gradient-to-br from-amber-50/70 to-white shadow-sm ring-1 ring-amber-300/60 dark:border-amber-600/60 dark:from-slate-900 dark:to-slate-950"
+                                : unlocked
+                                  ? "border-slate-300 bg-white/80 hover:border-[#E11D48]/60 hover:bg-rose-50/20 dark:border-slate-700 dark:bg-slate-900/70 dark:hover:border-rose-400/50"
+                                  : "border-slate-200 bg-slate-50 opacity-70 grayscale dark:border-slate-800 dark:bg-slate-950"
                             }`}
                           >
-                            <div className="flex items-center gap-2">
-                              <img
-                                src={ach.icon}
-                                alt=""
-                                className="h-7 w-7 shrink-0 object-contain"
-                              />
-                              <div className="min-w-0">
-                                <p className="truncate text-[10px] font-extrabold uppercase text-[#BE123C] dark:text-rose-300">
-                                  {ft(`slot_${ach.slot}`)}
-                                </p>
-                                <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
-                                  {ft(`ach_${ach.id}`)}
-                                </p>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <img
+                                  src={ach.icon}
+                                  alt=""
+                                  className="h-7 w-7 shrink-0 object-contain"
+                                />
+                                <div className="min-w-0">
+                                  <p className="truncate text-[10px] font-extrabold uppercase text-[#BE123C] dark:text-rose-300">
+                                    {ft(`slot_${ach.slot}`)}
+                                  </p>
+                                  <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                                    {ft(`ach_${ach.id}`)}
+                                  </p>
+                                </div>
                               </div>
+                              <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+                                {ft(`ach_${ach.id}_d`)}
+                              </p>
                             </div>
-                            <p className="mt-1 text-[10px] leading-snug text-slate-600 dark:text-slate-300">
-                              {unlocked
-                                ? `✓ ${ft("statusActive")}`
-                                : ft("statusLocked", {
-                                    cur: Math.min(curVal, ach.goal),
-                                    goal: ach.goal,
-                                  })}
-                            </p>
-                          </div>
+                            <span
+                              className={`mt-2 inline-block w-fit rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                isActive
+                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
+                                  : unlocked
+                                    ? "bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    : "bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-400"
+                              }`}
+                            >
+                              {isActive
+                                ? ft("statusToggleOff")
+                                : unlocked
+                                  ? ft("statusToggleOn")
+                                  : ft("statusLocked", {
+                                      cur: Math.min(curVal, ach.goal),
+                                      goal: ach.goal,
+                                    })}
+                            </span>
+                          </button>
                         );
                       })}
                     </div>

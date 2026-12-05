@@ -18,6 +18,10 @@ export interface SeoStrings {
   criteriaCta: string;
   /** Use **text** for bold. */
   criteriaRules: string[];
+  tapCardHint: string;
+  openCardCta: string;
+  criteriaCardTitles: [string, string, string];
+  closeModal: string;
 }
 
 export const SEO_STRINGS: { pt: SeoStrings; en: SeoStrings } = {
@@ -47,6 +51,14 @@ export const SEO_STRINGS: { pt: SeoStrings; en: SeoStrings } = {
       "**2. Sprint diária e multimodalidade:** **Claude Sonnet 5.5** e **Gemini 3.8 Flash** (ou **4 Hydrogen** e **4 Neon** no Antigravity) entregam o melhor equilíbrio.",
       "**3. Arquitetura, legado e segurança:** **Claude Opus 5.5**, **Gemini 3.1 Pro**, **4 Carbon** e **4 Argon** oferecem raciocínio profundo e contextos extensos.",
     ],
+    tapCardHint: "Toque em qualquer card para abrir o popup com detalhes",
+    openCardCta: "Abrir card",
+    criteriaCardTitles: [
+      "⚡ Alto Volume & Economia",
+      "🎯 Sprint Diária & Multimodal",
+      "🏛️ Arquitetura & Legado",
+    ],
+    closeModal: "Fechar",
   },
   en: {
     modelsDuelsTitle: "⚔️ Popular Head-to-Head Comparisons (Models)",
@@ -74,5 +86,13 @@ export const SEO_STRINGS: { pt: SeoStrings; en: SeoStrings } = {
       "**2. Daily sprint and multimodality:** **Claude Sonnet 5.5** and **Gemini 3.8 Flash** (or **4 Hydrogen** and **4 Neon** in Antigravity) deliver the best balance.",
       "**3. Architecture, legacy and security:** **Claude Opus 5.5**, **Gemini 3.1 Pro**, **4 Carbon** and **4 Argon** offer deep reasoning and large contexts.",
     ],
+    tapCardHint: "Tap any card to open the details popup",
+    openCardCta: "Open card",
+    criteriaCardTitles: [
+      "⚡ High Volume & Savings",
+      "🎯 Daily Sprint & Multimodal",
+      "🏛️ Architecture & Legacy",
+    ],
+    closeModal: "Close",
   },
 };

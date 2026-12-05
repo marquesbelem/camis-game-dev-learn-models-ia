@@ -146,6 +146,7 @@ export function MascotSvg({
 export function EvolvingAvatar({
   tierIndex,
   hasAura = false,
+  auraRank,
   size = "lg",
   onClick,
   ariaLabel,
@@ -156,6 +157,7 @@ export function EvolvingAvatar({
 }: {
   tierIndex: number;
   hasAura?: boolean;
+  auraRank?: 0 | 1 | 2;
   size?: "sm" | "md" | "lg";
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
@@ -169,6 +171,7 @@ export function EvolvingAvatar({
   const tier = TIERS[safeTier];
   const isDark = mounted && theme === "dark";
   const symbolSrc = isDark ? tier.symbolDark : tier.symbol;
+  const effectiveAuraRank = auraRank ?? (hasAura ? 1 : 0);
 
   const boxSize =
     size === "sm"
@@ -194,11 +197,22 @@ export function EvolvingAvatar({
   const content = (
     <div className={`relative flex items-center justify-center ${boxSize}`}>
       {/* Anel de Aura Orbital (Slot Conquista) */}
-      {hasAura && (
+      {effectiveAuraRank >= 1 && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-dashed opacity-75"
-          style={{ borderColor: tier.colors[1] }}
+          style={{
+            borderColor: tier.colors[1],
+            boxShadow:
+              effectiveAuraRank >= 2 ? `0 0 14px ${tier.glowStrong}` : undefined,
+          }}
+        />
+      )}
+      {effectiveAuraRank >= 2 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-2.5 rounded-full border opacity-55"
+          style={{ borderColor: tier.spark }}
         />
       )}
 

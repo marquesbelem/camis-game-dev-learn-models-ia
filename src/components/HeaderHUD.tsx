@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flame, Moon, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { Flame, Lock, Moon, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Locale } from "@/i18n/dictionaries";
@@ -20,6 +20,7 @@ export function HeaderHUD() {
     level,
     xpInLevel,
     tierIndex,
+    isXpLocked,
     streak,
     lastEvent,
     cursorFx,
@@ -80,7 +81,7 @@ export function HeaderHUD() {
         <div className="flex items-center gap-2.5 py-1">
           <EvolvingAvatar
             tierIndex={tierIndex}
-            hasAura={Boolean(bestBySlot.aura)}
+            auraRank={bestBySlot.aura?.rank ?? 0}
             size="sm"
             onClick={handleToggleAvatarCard}
             ariaLabel={
@@ -109,7 +110,7 @@ export function HeaderHUD() {
           <button
             type="button"
             onClick={handleFocusDeck}
-            title={t("hud.rpgPanel")}
+            title={isXpLocked ? t("hud.xpPaused") : t("hud.rpgPanel")}
             className="camis-surface-card hidden items-center gap-2 rounded-full! px-3 py-1.5 text-[11px] font-extrabold text-slate-700 transition-colors hover:text-[#BE123C] min-[460px]:flex dark:text-slate-200"
             aria-live="polite"
           >
@@ -120,6 +121,9 @@ export function HeaderHUD() {
             <span>
               {t("hud.level")} {level}
             </span>
+            {isXpLocked && (
+              <Lock className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+            )}
             <div
               role="progressbar"
               aria-label={t("hud.progressAria")}

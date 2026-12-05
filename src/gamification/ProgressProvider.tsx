@@ -39,6 +39,8 @@ export interface QuestProgressItem {
   claimed: boolean;
 }
 
+export type EquipSlotKey = "title" | "aura" | "crest";
+
 export interface StoredProgress {
   xp: number;
   streak: number;
@@ -64,6 +66,9 @@ export interface StoredProgress {
   quests: QuestProgressItem[];
   hordeBestScore: number;
   hordeDailyClaimed: boolean;
+  pinnedTierIndex: number | null;
+  equippedSlotOverrides: Partial<Record<EquipSlotKey, string | null>>;
+  disabledCelebrations: string[];
 }
 
 export interface TierUpInfo {
@@ -76,6 +81,9 @@ export interface ProgressContextValue {
   level: number;
   xpInLevel: number;
   tierIndex: number;
+  unlockedTierIndex: number;
+  pinnedTierIndex: number | null;
+  isXpLocked: boolean;
   prestigeStars: number;
   streak: number;
   discovered: number;
@@ -101,6 +109,7 @@ export interface ProgressContextValue {
   hordeDailyClaimed: boolean;
   unlockedAchievements: AchievementDefinition[];
   bestBySlot: Partial<Record<CosmeticSlot, AchievementDefinition>>;
+  activeAchievementIds: string[];
   tierUpModal: TierUpInfo | null;
   mysteryCardsOpen: boolean;
   hordeOpen: boolean;
@@ -115,7 +124,7 @@ export interface ProgressContextValue {
     signature: string,
     originEl?: HTMLElement | null
   ) => boolean;
-  registerDeepRead: (slug: string) => boolean;
+  registerDeepRead: (slug: string, originEl?: HTMLElement | null) => boolean;
   registerShare: (key: string, originEl?: HTMLElement | null) => void;
   triggerQuickStudyAction: (originEl?: HTMLElement | null) => void;
   rerollQuest: (slotIndex: number) => void;
@@ -129,6 +138,8 @@ export interface ProgressContextValue {
   petMascot: (originEl?: HTMLElement | null) => void;
   triggerPixThanks: () => void;
   toggleCursorFx: () => void;
+  selectTier: (targetIndex: number) => void;
+  toggleAchievement: (achId: string) => void;
   setDeckExpanded: (expanded: boolean) => void;
   setDeckOpen: (open: boolean, silent?: boolean) => void;
   toggleDeckOpen: () => void;
@@ -175,6 +186,9 @@ const EMPTY_STATE: StoredProgress = {
   quests: pickInitialQuests(),
   hordeBestScore: 0,
   hordeDailyClaimed: false,
+  pinnedTierIndex: null,
+  equippedSlotOverrides: {},
+  disabledCelebrations: [],
 };
 
 function dayKey(date: Date): string {
@@ -219,6 +233,60 @@ function getAchievementValue(
   return s.duels.length;
 }
 
+function isProgressXpLocked(s: Pick<StoredProgress, "xp" | "pinnedTierIndex">): boolean {
+  return s.pinnedTierIndex !== null && s.pinnedTierIndex < getTierIndex(s.xp);
+}
+
+const EQUIP_SLOTS: EquipSlotKey[] = ["title", "aura", "crest"];
+const VALID_ACH_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));
+
+function computeActiveCosmetics(
+  s: Pick<
+    StoredProgress,
+    "xp" | "streak" | "actions" | "duels" | "equippedSlotOverrides" | "disabledCelebrations"
+  >
+) {
+  const unlockedAchievements = ACHIEVEMENTS.filter(
+    (a) => getAchievementValue(a.metric, s) >= a.goal
+  );
+  const bestBySlot: Partial<Record<CosmeticSlot, AchievementDefinition>> = {};
+  const activeIds = new Set<string>();
+
+  for (const slot of EQUIP_SLOTS) {
+    const slotUnlocked = unlockedAchievements.filter((a) => a.slot === slot);
+    if (slotUnlocked.length === 0) continue;
+
+    const override = s.equippedSlotOverrides?.[slot];
+    if (override === null) continue;
+
+    let chosen: AchievementDefinition | undefined;
+    if (typeof override === "string") {
+      chosen = slotUnlocked.find((a) => a.id === override);
+    }
+    if (!chosen) {
+      chosen = slotUnlocked.reduce((best, cur) =>
+        cur.rank > best.rank ? cur : best
+      );
+    }
+    bestBySlot[slot] = chosen;
+    activeIds.add(chosen.id);
+  }
+
+  const disabledSet = new Set(s.disabledCelebrations ?? []);
+  const activeCelebrations = unlockedAchievements.filter(
+    (a) => a.slot === "celebration" && !disabledSet.has(a.id)
+  );
+  for (const ach of activeCelebrations) {
+    activeIds.add(ach.id);
+    const cur = bestBySlot.celebration;
+    if (!cur || ach.rank > cur.rank) {
+      bestBySlot.celebration = ach;
+    }
+  }
+
+  return { unlockedAchievements, bestBySlot, activeIds };
+}
+
 const ProgressContext = createContext<ProgressContextValue>(
   {} as ProgressContextValue
 );
@@ -239,6 +307,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const pendingCardsRef = useRef(false);
   const lastRevisitRef = useRef(0);
+  const lastLockNoticeRef = useRef(0);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -267,9 +336,36 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
             ? p.mascotMsgKey
             : "m_welcome";
 
+        const loadedXp = Math.max(0, Number(p.xp) || 0);
+        const maxTier = getTierIndex(loadedXp);
+        const validPinned =
+          typeof p.pinnedTierIndex === "number" &&
+          Number.isInteger(p.pinnedTierIndex) &&
+          p.pinnedTierIndex >= 0 &&
+          p.pinnedTierIndex < maxTier
+            ? p.pinnedTierIndex
+            : null;
+
+        const cleanOverrides: Partial<Record<EquipSlotKey, string | null>> = {};
+        if (p.equippedSlotOverrides && typeof p.equippedSlotOverrides === "object") {
+          for (const slot of EQUIP_SLOTS) {
+            const val = (p.equippedSlotOverrides as Record<string, unknown>)[slot];
+            if (val === null) {
+              cleanOverrides[slot] = null;
+            } else if (typeof val === "string" && VALID_ACH_IDS.has(val)) {
+              cleanOverrides[slot] = val;
+            }
+          }
+        }
+        const cleanDisabledCelebrations = Array.isArray(p.disabledCelebrations)
+          ? p.disabledCelebrations.filter(
+              (id): id is string => typeof id === "string" && VALID_ACH_IDS.has(id)
+            )
+          : [];
+
         loaded = {
           ...EMPTY_STATE,
-          xp: Math.max(0, Number(p.xp) || 0),
+          xp: loadedXp,
           streak: Math.max(0, Number(p.streak) || 0),
           lastDay: typeof p.lastDay === "string" ? p.lastDay : null,
           duels: Array.isArray(p.duels) ? p.duels : [],
@@ -294,6 +390,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           quests: validQuests,
           hordeBestScore: Math.max(0, Number(p.hordeBestScore) || 0),
           hordeDailyClaimed: Boolean(p.hordeDailyClaimed),
+          pinnedTierIndex: validPinned,
+          equippedSlotOverrides: cleanOverrides,
+          disabledCelebrations: cleanDisabledCelebrations,
         };
       }
     } catch {
@@ -304,11 +403,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const tierIdx = getTierIndex(state.xp);
-    const tier = TIERS[tierIdx];
+    const unlockedIdx = getTierIndex(state.xp);
+    const activeTierIdx =
+      state.pinnedTierIndex !== null && state.pinnedTierIndex < unlockedIdx
+        ? state.pinnedTierIndex
+        : unlockedIdx;
+    const tier = TIERS[activeTierIdx];
     const root = document.documentElement;
-    root.dataset.tier = String(tierIdx);
+    root.dataset.tier = String(activeTierIdx);
     root.dataset.campfire = String(state.campfireActive);
+    root.dataset.cursorFx = String(state.cursorFx);
     root.style.setProperty("--tier-primary", tier.colors[0]);
     root.style.setProperty("--tier-secondary", tier.colors[1]);
     root.style.setProperty("--tier-tertiary", tier.colors[2]);
@@ -328,6 +432,17 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     emitFx("camis-fx-toast", { msg });
   }, []);
 
+  const notifyXpLocked = useCallback(
+    (s: Pick<StoredProgress, "xp">) => {
+      const now = Date.now();
+      if (now - lastLockNoticeRef.current < 4500) return;
+      lastLockNoticeRef.current = now;
+      const maxTier = TIERS[getTierIndex(s.xp)];
+      notifyToast(ft("toastXpBlocked", { maxTier: ft(`tier_${maxTier.id}`) }));
+    },
+    [ft, notifyToast]
+  );
+
   const applyProgress = useCallback(
     (opts: {
       xpDelta: number;
@@ -339,6 +454,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       extraState?: (prev: StoredProgress) => Partial<StoredProgress>;
     }) => {
       const prev = stateRef.current;
+      if (isProgressXpLocked(prev)) {
+        notifyXpLocked(prev);
+        return;
+      }
       const prevTierIdx = getTierIndex(prev.xp);
       const prevAchs = new Set(
         ACHIEVEMENTS.filter(
@@ -416,7 +535,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
       const extra = opts.extraState ? opts.extraState(prev) : {};
 
-      const updated: StoredProgress = {
+      let updated: StoredProgress = {
         ...prev,
         ...extra,
         xp: totalNewXp,
@@ -436,11 +555,33 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         quests: nextQuests,
       };
 
+      const newlyUnlocked: AchievementDefinition[] = [];
+      const nextOverrides = { ...updated.equippedSlotOverrides };
+      let overridesChanged = false;
+      for (const ach of ACHIEVEMENTS) {
+        if (prevAchs.has(ach.id)) continue;
+        if (getAchievementValue(ach.metric, updated) >= ach.goal) {
+          newlyUnlocked.push(ach);
+          if (
+            ach.slot !== "celebration" &&
+            typeof nextOverrides[ach.slot] === "string"
+          ) {
+            delete nextOverrides[ach.slot];
+            overridesChanged = true;
+          }
+        }
+      }
+      if (overridesChanged) {
+        updated = { ...updated, equippedSlotOverrides: nextOverrides };
+      }
+
       stateRef.current = updated;
       setState(updated);
 
+      const activeAfter = computeActiveCosmetics(updated);
       const nextTierIdx = getTierIndex(totalNewXp);
-      const isFoil = totalNewXp >= 1500;
+      const isFoil = activeAfter.activeIds.has("legendSovereign");
+      const useSymbols = activeAfter.activeIds.has("goldenAscent");
       if (finalXp > 0) {
         emitFx("camis-fx-float", {
           text: isCrit
@@ -479,16 +620,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         notifyToast(ft("toastDaily100"));
         emitFx("camis-fx-confetti", {
           tierIdx: nextTierIdx,
-          useSymbols: nextTierIdx >= 3,
+          useSymbols,
         });
       }
 
-      for (const ach of ACHIEVEMENTS) {
-        if (prevAchs.has(ach.id)) continue;
-        if (getAchievementValue(ach.metric, updated) >= ach.goal) {
-          playSfx("conquista");
-          notifyToast(ft("toastAch", { name: ft(`ach_${ach.id}`) }));
-        }
+      for (const ach of newlyUnlocked) {
+        playSfx("conquista");
+        notifyToast(ft("toastAch", { name: ft(`ach_${ach.id}`) }));
       }
 
       if (nextTierIdx > prevTierIdx) {
@@ -501,7 +639,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         setTierUpModal({ prevIdx: prevTierIdx, nextIdx: nextTierIdx });
         emitFx("camis-fx-confetti", {
           tierIdx: nextTierIdx,
-          useSymbols: nextTierIdx >= 3,
+          useSymbols,
           shockwave: true,
         });
         notifyToast(
@@ -520,7 +658,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    [ft, notifyToast]
+    [ft, notifyToast, notifyXpLocked]
   );
 
   const registerDuel = useCallback(
@@ -582,11 +720,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   );
 
   const registerDeepRead = useCallback(
-    (slug: string) => {
+    (slug: string, originEl?: HTMLElement | null) => {
       const current = stateRef.current;
       if (current.deepReads.includes(slug)) return false;
       applyProgress({
-        xpDelta: 30,
+        xpDelta: 20,
+        originEl,
         sfxName: "missao",
         allowCrit: true,
         trackAction: true,
@@ -647,6 +786,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     (originEl?: HTMLElement | null) => {
       const current = stateRef.current;
       if (current.campfireActive || current.campfireCharges <= 0) return;
+      if (isProgressXpLocked(current)) {
+        notifyXpLocked(current);
+        return;
+      }
       notifyToast(ft("toastCampfire"));
       applyProgress({
         xpDelta: 20,
@@ -663,11 +806,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         }),
       });
     },
-    [applyProgress, ft, notifyToast]
+    [applyProgress, ft, notifyToast, notifyXpLocked]
   );
 
   const claimMysteryCard = useCallback(
     (rewardId: CardRewardId) => {
+      const current = stateRef.current;
+      if (isProgressXpLocked(current)) {
+        notifyXpLocked(current);
+        return;
+      }
       if (rewardId === "overdrive") {
         playSfx("conquista");
         setState((prev) => ({
@@ -704,7 +852,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         });
       }
     },
-    [applyProgress]
+    [applyProgress, notifyXpLocked]
   );
 
   const completeHordeMatch = useCallback(
@@ -712,6 +860,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       const current = stateRef.current;
       const isRecord = score > current.hordeBestScore;
       let xpGain = 0;
+
+      if (isProgressXpLocked(current)) {
+        notifyXpLocked(current);
+        if (isRecord) {
+          setState((prev) => ({ ...prev, hordeBestScore: score }));
+        }
+        return { xpGain: 0, isRecord };
+      }
 
       if (!current.hordeDailyClaimed) {
         xpGain = Math.min(120, 30 + Math.round(gemsCount * 2));
@@ -730,7 +886,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       }
       return { xpGain, isRecord };
     },
-    [applyProgress, ft, notifyToast]
+    [applyProgress, ft, notifyToast, notifyXpLocked]
   );
 
   const petMascot = useCallback((originEl?: HTMLElement | null) => {
@@ -764,6 +920,117 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, cursorFx: !prev.cursorFx }));
   }, []);
 
+  const selectTier = useCallback(
+    (targetIndex: number) => {
+      const current = stateRef.current;
+      const maxIdx = getTierIndex(current.xp);
+      const targetTier = TIERS[targetIndex];
+      if (!targetTier) return;
+
+      if (targetIndex > maxIdx) {
+        playSfx("clique");
+        notifyToast(
+          ft("toastTierLockedNeedXp", {
+            xp: targetTier.xp,
+            tier: ft(`tier_${targetTier.id}`),
+          })
+        );
+        return;
+      }
+
+      const maxTier = TIERS[maxIdx];
+      if (targetIndex === maxIdx) {
+        const wasLocked = isProgressXpLocked(current);
+        playSfx(wasLocked ? "toggle_on" : "clique");
+        setState((prev) => ({
+          ...prev,
+          pinnedTierIndex: null,
+          mascotMsgKey: wasLocked ? "m_tierResumed" : prev.mascotMsgKey,
+          mascotMsgVars: wasLocked
+            ? { tier: ft(`tier_${maxTier.id}`) }
+            : prev.mascotMsgVars,
+        }));
+        if (wasLocked) {
+          notifyToast(
+            ft("toastTierResumed", { tier: ft(`tier_${maxTier.id}`) })
+          );
+        }
+        return;
+      }
+
+      playSfx("toggle_off");
+      setState((prev) => ({
+        ...prev,
+        pinnedTierIndex: targetIndex,
+        mascotMsgKey: "m_tierPinned",
+        mascotMsgVars: {
+          tier: ft(`tier_${targetTier.id}`),
+          maxTier: ft(`tier_${maxTier.id}`),
+        },
+      }));
+      notifyToast(
+        ft("toastTierPinned", {
+          tier: ft(`tier_${targetTier.id}`),
+          maxTier: ft(`tier_${maxTier.id}`),
+        })
+      );
+    },
+    [ft, notifyToast]
+  );
+
+  const toggleAchievement = useCallback(
+    (achId: string) => {
+      const ach = ACHIEVEMENTS.find((a) => a.id === achId);
+      if (!ach) return;
+
+      const current = stateRef.current;
+      const unlocked = getAchievementValue(ach.metric, current) >= ach.goal;
+      if (!unlocked) {
+        playSfx("clique");
+        notifyToast(
+          ft("toastAchStillLocked", { desc: ft(`ach_${ach.id}_d`) })
+        );
+        return;
+      }
+
+      const achName = ft(`ach_${ach.id}`);
+      if (ach.slot === "celebration") {
+        const isDisabled = current.disabledCelebrations.includes(ach.id);
+        playSfx(isDisabled ? "toggle_on" : "toggle_off");
+        setState((prev) => ({
+          ...prev,
+          disabledCelebrations: isDisabled
+            ? prev.disabledCelebrations.filter((id) => id !== ach.id)
+            : [...prev.disabledCelebrations, ach.id],
+        }));
+        notifyToast(
+          ft(isDisabled ? "toastAchEnabled" : "toastAchDisabled", {
+            name: achName,
+          })
+        );
+        return;
+      }
+
+      const slot = ach.slot;
+      const currentlyActive =
+        computeActiveCosmetics(current).activeIds.has(ach.id);
+      playSfx(currentlyActive ? "toggle_off" : "toggle_on");
+      setState((prev) => ({
+        ...prev,
+        equippedSlotOverrides: {
+          ...prev.equippedSlotOverrides,
+          [slot]: currentlyActive ? null : ach.id,
+        },
+      }));
+      notifyToast(
+        ft(currentlyActive ? "toastAchDisabled" : "toastAchEnabled", {
+          name: achName,
+        })
+      );
+    },
+    [ft, notifyToast]
+  );
+
   const setDeckExpanded = useCallback((expanded: boolean) => {
     playSfx("clique");
     setState((prev) => ({ ...prev, deckExpanded: expanded }));
@@ -789,27 +1056,31 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const cosmetics = useMemo(() => {
-    const unlockedAchievements = ACHIEVEMENTS.filter(
-      (a) => getAchievementValue(a.metric, state) >= a.goal
-    );
-    const bestBySlot: Partial<Record<CosmeticSlot, AchievementDefinition>> = {};
-    for (const ach of unlockedAchievements) {
-      const cur = bestBySlot[ach.slot];
-      if (!cur || ach.rank > cur.rank) {
-        bestBySlot[ach.slot] = ach;
-      }
-    }
-    return { unlockedAchievements, bestBySlot };
+    const { unlockedAchievements, bestBySlot, activeIds } =
+      computeActiveCosmetics(state);
+    return {
+      unlockedAchievements,
+      bestBySlot,
+      activeAchievementIds: Array.from(activeIds),
+    };
   }, [state]);
 
   const value = useMemo<ProgressContextValue>(() => {
     const level = getGlobalLevel(state.xp);
     const xpInLevel = state.xp % XP_PER_LEVEL;
+    const unlockedTierIndex = getTierIndex(state.xp);
+    const isXpLocked = isProgressXpLocked(state);
+    const activeTierIndex = isXpLocked
+      ? (state.pinnedTierIndex as number)
+      : unlockedTierIndex;
     return {
       xp: state.xp,
       level,
       xpInLevel,
-      tierIndex: getTierIndex(state.xp),
+      tierIndex: activeTierIndex,
+      unlockedTierIndex,
+      pinnedTierIndex: state.pinnedTierIndex,
+      isXpLocked,
       prestigeStars: getPrestigeStars(state.xp),
       streak: state.streak,
       discovered: state.duels.length,
@@ -835,6 +1106,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       hordeDailyClaimed: state.hordeDailyClaimed,
       unlockedAchievements: cosmetics.unlockedAchievements,
       bestBySlot: cosmetics.bestBySlot,
+      activeAchievementIds: cosmetics.activeAchievementIds,
       tierUpModal,
       mysteryCardsOpen,
       hordeOpen,
@@ -852,6 +1124,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       petMascot,
       triggerPixThanks,
       toggleCursorFx,
+      selectTier,
+      toggleAchievement,
       setDeckExpanded,
       setDeckOpen,
       toggleDeckOpen,
@@ -882,6 +1156,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     petMascot,
     triggerPixThanks,
     toggleCursorFx,
+    selectTier,
+    toggleAchievement,
     setDeckExpanded,
     setDeckOpen,
     toggleDeckOpen,
