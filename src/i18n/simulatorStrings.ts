@@ -35,6 +35,10 @@ export interface SimulatorStrings {
   badgeMultimodal: string;
   tipMultimodal: string;
   visualNote: string;
+  openModelSpecs: string;
+  openArchModalBtn: string;
+  closeModal: string;
+  shortHint: string;
 }
 
 export const SIMULATOR_STRINGS: { pt: SimulatorStrings; en: SimulatorStrings } = {
@@ -90,6 +94,11 @@ export const SIMULATOR_STRINGS: { pt: SimulatorStrings; en: SimulatorStrings } =
       "Quando o fluxo envolve vídeo, áudio ou centenas de milhares de tokens juntos, Gemini Flash/Pro e Gemini 4 Neon/Orchestrator no Antigravity levam vantagem nativa.",
     visualNote:
       " Dica Antigravity: para gerar mockups de UI ou diagramas, o agente aciona automaticamente o Nano Banana 2.",
+    openModelSpecs: "📋 Ver ficha",
+    openArchModalBtn: "⚡ Ver parecer de arquitetura",
+    closeModal: "Fechar",
+    shortHint:
+      "Toque nos filtros para simular e clique nos vencedores para abrir a ficha.",
   },
   en: {
     title: "Simulator: Which Model Should You Use?",
@@ -143,5 +152,10 @@ export const SIMULATOR_STRINGS: { pt: SimulatorStrings; en: SimulatorStrings } =
       "When the workflow involves video, audio or hundreds of thousands of tokens at once, Gemini Flash/Pro and Gemini 4 Neon/Orchestrator in Antigravity have a native advantage.",
     visualNote:
       " Antigravity tip: to generate UI mockups or diagrams, the agent automatically calls Nano Banana 2.",
+    openModelSpecs: "📋 View specs",
+    openArchModalBtn: "⚡ View architecture rationale",
+    closeModal: "Close",
+    shortHint:
+      "Tap the filters to simulate and click any winner to open its spec card.",
   },
 };

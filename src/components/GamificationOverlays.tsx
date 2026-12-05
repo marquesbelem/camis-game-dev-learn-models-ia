@@ -45,6 +45,7 @@ export function GamificationOverlays() {
   const {
     tierIndex,
     cursorFx,
+    activeAchievementIds,
     tierUpModal,
     closeTierUpModal,
     mysteryCardsOpen,
@@ -67,10 +68,27 @@ export function GamificationOverlays() {
   const pointerRef = useRef({ x: -200, y: -200, active: false });
   const fieldGemsRef = useRef<FieldGem[]>([]);
   const cursorLayerRef = useRef<HTMLDivElement | null>(null);
+  const partyNodesRef = useRef<
+    Array<{
+      el: HTMLDivElement;
+      root: ReturnType<typeof createRoot>;
+      x: number;
+      y: number;
+    }>
+  >([]);
   const tierIdxRef = useRef(tierIndex);
   tierIdxRef.current = tierIndex;
   const cursorFxRef = useRef(cursorFx);
   cursorFxRef.current = cursorFx;
+  const symbolFxRef = useRef(false);
+  symbolFxRef.current = activeAchievementIds.includes("goldenAscent");
+
+  useEffect(() => {
+    if (!cursorFx) {
+      pointerRef.current.active = false;
+      fieldGemsRef.current = [];
+    }
+  }, [cursorFx]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -121,7 +139,7 @@ export function GamificationOverlays() {
     };
 
     const onGems = (e: Event) => {
-      if (reducedMotion) return;
+      if (reducedMotion || !cursorFxRef.current) return;
       const detail = (e as CustomEvent).detail as {
         count?: number;
         rect?: DOMRect | null;
@@ -242,6 +260,7 @@ export function GamificationOverlays() {
     window.addEventListener("resize", resize);
 
     const onPointerMove = (e: PointerEvent) => {
+      if (!cursorFxRef.current) return;
       pointerRef.current = { x: e.clientX, y: e.clientY, active: true };
       let el = e.target as HTMLElement | null;
       while (el && el !== document.body) {
@@ -287,6 +306,7 @@ export function GamificationOverlays() {
         );
         partyNodes.push({ el, root, x: -100, y: -100 });
       }
+      partyNodesRef.current = partyNodes;
     }
 
     let raf = 0;
@@ -374,7 +394,7 @@ export function GamificationOverlays() {
           ctx.restore();
         }
 
-        if (gems.length > 0 && showPets && partyNodes[0]) {
+        if (gems.length > 0 && showPets && partyNodes[0] && symbolFxRef.current) {
           orbitalAngle += 0.08;
           const orbSymbols = ["+", "[ ]", "★", "X"];
           const tIdx = tierIdxRef.current;
@@ -402,6 +422,7 @@ export function GamificationOverlays() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      partyNodesRef.current = [];
       partyNodes.forEach((n) => {
         setTimeout(() => {
           n.root.unmount();
@@ -410,6 +431,20 @@ export function GamificationOverlays() {
       });
     };
   }, [reducedMotion]);
+
+  // Atualiza os mini-avatares do cursor quando o tier ativo muda
+  useEffect(() => {
+    if (reducedMotion) return;
+    partyNodesRef.current.forEach((n, idx) => {
+      n.root.render(
+        <MascotSvg
+          stage={Math.max(0, tierIndex - idx)}
+          className="h-full w-full"
+          uid={`pet_${idx}`}
+        />
+      );
+    });
+  }, [tierIndex, reducedMotion]);
 
   // Esc para fechar modais
   useEffect(() => {

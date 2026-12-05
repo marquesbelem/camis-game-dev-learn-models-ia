@@ -180,7 +180,7 @@ export default function RootLayout({
                 <HeaderHUD />
                 <GamificationDeck />
                 <BottomNav />
-                <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-5 sm:px-6">
+                <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-3 sm:px-6 sm:pt-4">
                   {children}
                 </main>
                 <FooterSignature />

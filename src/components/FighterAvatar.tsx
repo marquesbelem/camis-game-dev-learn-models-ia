@@ -7,11 +7,12 @@ const SIZE_CLASSES = {
   sm: "h-9 w-9",
   md: "h-12 w-12",
   lg: "h-14 w-14 sm:h-16 sm:w-16",
+  xl: "h-16 w-16 sm:h-20 sm:w-20",
 };
 
 interface ModelAvatarProps {
   modelId: ModelId;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   flip?: boolean;
 }
 
@@ -208,7 +209,7 @@ export function ModelAvatar({
 
 interface ConceptAvatarProps {
   conceptId: ConceptId;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 export function ConceptAvatar({ conceptId, size = "md" }: ConceptAvatarProps) {

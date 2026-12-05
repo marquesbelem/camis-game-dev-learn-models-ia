@@ -568,3 +568,14 @@ html[data-tier="5"] .xp-bar-fill {
     display: none !important;
   }
 }
+
+/* Desativa o círculo spotlight e o feixe de hover quando cursorFx estiver desligado */
+html[data-cursor-fx="false"] .camis-hero-card::before,
+html[data-cursor-fx="false"] .camis-surface-card::before,
+html[data-cursor-fx="false"] .camis-subcard::before,
+html[data-cursor-fx="false"] .camis-hero-card::after,
+html[data-cursor-fx="false"] .camis-surface-card::after,
+html[data-cursor-fx="false"] .camis-subcard::after {
+  display: none !important;
+  opacity: 0 !important;
+}

@@ -59,6 +59,51 @@ const pt = {
   chooseConceptP1: "🟣 Escolha o Conceito",
   chooseConceptP2: "🟦 Escolha o Conceito",
   exampleShort: "💡 Ex.: {text}",
+  arenaBadgeModels: "⚔️ ARENA 1V1 • MODELOS",
+  arenaBadgeConcepts: "⚔️ ARENA 1V1 • CONCEITOS",
+  openFighterCard: "📋 Ficha",
+  tapForDetails: "Toque no lutador para abrir a ficha completa",
+  verdictBtn: "🏆 Veredito da Luta",
+  thinkingInfoBtn: "ℹ️ Detalhes & Nano Banana",
+  thinkingModalTitle: "🎛️ Níveis de Esforço (Antigravity Thinking)",
+  modalBestFor: "✅ Quando usar",
+  modalAvoidWhen: "🚫 Quando evitar",
+  modalDevExample: "💡 Exemplo prático em código/produto",
+  modalSummary: "📌 Visão geral",
+  modalStats: "📊 Atributos de combate",
+  modalContext: "📦 Contexto",
+  modalSpeed: "⚡ Velocidade",
+  modalCost: "💰 Custo / Plano",
+  modalThinking: "🧠 Esforço",
+  leadingBadge: "👑 Em vantagem",
+  tieBadge: "⚖️ Empate técnico",
+  moreTags: "+{n} detalhes na ficha",
+  powerClashLabel: "⚡ Cabo de Guerra (Pontos Totais)",
+  ptsSuffix: "pts",
+  tapRoundHint: "Toque em um atributo para abrir o raio-x do round",
+  roundModalBadge: "🥊 RAIO-X DO ROUND",
+  roundWinner: "🏆 Vencedor deste round: {name}",
+  roundTie: "⚖️ Empate neste round",
+  statDescriptions: {
+    velocidade:
+      "Mede a latência até o primeiro token e o tempo total de resposta em tarefas do dia a dia.",
+    raciocinio:
+      "Capacidade de planejamento, depuração complexa, arquitetura e raciocínio multi-etapas.",
+    economiaCusto:
+      "Eficiência de custo por milhão de tokens ou consumo de cota no plano.",
+    multimodalidade:
+      "Leitura e interpretação nativa de imagens, prints de UI, áudio, vídeo e PDFs.",
+    janelaContexto:
+      "Volume máximo de código, documentos e histórico que o modelo mantém ativo de uma vez.",
+    economia:
+      "Custo computacional e financeiro por requisição em escala de produção.",
+    criacao:
+      "Capacidade de gerar código novo, textos, planos e soluções estruturadas do zero.",
+    dadosPrivados:
+      "Aderência a bases internas, documentos proprietários e informações atualizadas em tempo real.",
+    autonomia:
+      "Capacidade de planejar em loop, chamar ferramentas/APIs, rodar testes e se auto-corrigir.",
+  } as Record<string, string>,
 };
 
 type Widen<T> = T extends string ? string : T;
@@ -125,6 +170,51 @@ const en: CodexStrings = {
   chooseConceptP1: "🟣 Choose the Concept",
   chooseConceptP2: "🟦 Choose the Concept",
   exampleShort: "💡 e.g.: {text}",
+  arenaBadgeModels: "⚔️ 1V1 ARENA • MODELS",
+  arenaBadgeConcepts: "⚔️ 1V1 ARENA • CONCEPTS",
+  openFighterCard: "📋 Specs",
+  tapForDetails: "Tap a fighter to open full specs",
+  verdictBtn: "🏆 Fight Verdict",
+  thinkingInfoBtn: "ℹ️ Details & Nano Banana",
+  thinkingModalTitle: "🎛️ Effort Levels (Antigravity Thinking)",
+  modalBestFor: "✅ Best for",
+  modalAvoidWhen: "🚫 Avoid when",
+  modalDevExample: "💡 Practical dev example",
+  modalSummary: "📌 Overview",
+  modalStats: "📊 Combat stats",
+  modalContext: "📦 Context",
+  modalSpeed: "⚡ Speed",
+  modalCost: "💰 Cost / Plan",
+  modalThinking: "🧠 Effort",
+  leadingBadge: "👑 Leading",
+  tieBadge: "⚖️ Technical tie",
+  moreTags: "+{n} details in card",
+  powerClashLabel: "⚡ Tug of War (Total Points)",
+  ptsSuffix: "pts",
+  tapRoundHint: "Tap any stat to open the round breakdown",
+  roundModalBadge: "🥊 ROUND BREAKDOWN",
+  roundWinner: "🏆 Round winner: {name}",
+  roundTie: "⚖️ Tie in this round",
+  statDescriptions: {
+    velocidade:
+      "Measures time to first token and total response latency in everyday tasks.",
+    raciocinio:
+      "Ability to plan, debug complex issues, design architecture and reason across multiple steps.",
+    economiaCusto:
+      "Cost efficiency per million tokens or plan quota consumption.",
+    multimodalidade:
+      "Native understanding of images, UI screenshots, audio, video and PDFs.",
+    janelaContexto:
+      "Maximum volume of code, docs and history the model keeps active at once.",
+    economia:
+      "Computational and financial cost per request at production scale.",
+    criacao:
+      "Ability to generate new code, text, plans and structured solutions from scratch.",
+    dadosPrivados:
+      "Grounding on internal knowledge bases, proprietary docs and live real-time data.",
+    autonomia:
+      "Ability to plan in a loop, call tools/APIs, run tests and self-correct.",
+  },
 };
 
 export const CODEX_STRINGS: { pt: CodexStrings; en: CodexStrings } = { pt, en };
